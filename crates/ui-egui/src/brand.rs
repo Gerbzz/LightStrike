@@ -12,8 +12,8 @@ fn mark(ctx: &egui::Context) -> Option<TextureHandle> {
     if let Some(texture) = ctx.data(|data| data.get_temp::<TextureHandle>(id)) {
         return Some(texture);
     }
-    let bitmap = image::load_from_memory_with_format(PWDS_MARK, image::ImageFormat::Png).ok()?.to_rgba8();
-    let pixels = egui::ColorImage::from_rgba_unmultiplied([bitmap.width() as usize, bitmap.height() as usize], bitmap.as_raw());
+    let bitmap = lightcraft_engine::map::service::decode_tile(PWDS_MARK).ok()?;
+    let pixels = egui::ColorImage::from_rgba_unmultiplied([bitmap.width as usize, bitmap.height as usize], &bitmap.rgba);
     let texture = ctx.load_texture("lightstrike-pwds-mark", pixels, TextureOptions::LINEAR);
     ctx.data_mut(|data| data.insert_temp(id, texture.clone()));
     Some(texture)

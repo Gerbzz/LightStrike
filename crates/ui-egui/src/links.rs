@@ -1,23 +1,23 @@
-//! Independent project and upstream attribution links.
+//! Independent LightStrike project and upstream attribution links.
 
 /// The independent LightStrike source repository.
 pub const GITHUB: &str = "https://github.com/Gerbzz/LightStrike";
-/// The source project, credited without implying its endorsement.
+/// The upstream LightCraft project, credited without implying its endorsement.
 pub const UPSTREAM: &str = "https://github.com/storytold/lightcraft";
-
-/// (UI command id, menu label, URL) for each link, in Help-menu order.
+/// Default project link target.
+pub const WEBSITE: &str = GITHUB;
 /// The user documentation (docs/ in the repository).
 pub const HELP: &str = "https://github.com/Gerbzz/LightStrike/tree/main/docs";
+/// Where feedback and bug reports go.
+pub const FEEDBACK: &str = "https://github.com/Gerbzz/LightStrike/issues/new";
 
+/// (UI command id, menu label, URL) for each link, in Help-menu order.
 pub const LINKS: &[(&str, &str, &str)] = &[
     ("app.help", "LightStrike Help", HELP),
     ("app.website", "Original LightCraft source", UPSTREAM),
     ("app.github", "LightStrike on GitHub", GITHUB),
     ("app.feedback", "Send Feedback…", FEEDBACK),
 ];
-
-/// Where feedback and bug reports go.
-pub const FEEDBACK: &str = "https://github.com/Gerbzz/LightStrike/issues/new";
 
 /// The URL behind a link command id.
 pub fn url_of(cmd: &str) -> Option<&'static str> {
