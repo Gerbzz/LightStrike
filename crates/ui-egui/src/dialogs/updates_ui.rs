@@ -218,7 +218,7 @@ fn show_result(ctx: &egui::Context, status: &Status) -> CheckResultResponse {
     let mut answer = CheckResultResponse::None;
     crate::dialogs::host_ui(ctx, egui::Id::unique("lightcraft.updates.host"), |ui| {
         let (output, record) = craft::ui::runtime::inspect::record(ui, egui::Id::unique("lightcraft.updates.inspect"), |ui| {
-            let dialog = Dialog::new(crate::i18n::tr("LightCraft Updates").to_owned())
+            let dialog = Dialog::new(crate::i18n::tr("LightStrike Updates").to_owned())
                 .id_salt("lightcraft.updates.result")
                 .opened(Bind::given(true))
                 .buttons(buttons)
@@ -418,7 +418,7 @@ fn show_web_result(ctx: &egui::Context, message: Option<&str>) -> bool {
             enabled: true,
             primary: true,
         }];
-        let output = Dialog::new(crate::i18n::tr("LightCraft Updates").to_owned())
+        let output = Dialog::new(crate::i18n::tr("LightStrike Updates").to_owned())
             .id_salt("lightcraft.updates.web")
             .opened(Bind::given(true))
             .footer(|ui, _| {
@@ -490,8 +490,8 @@ mod tests {
         let release = craft_update::Release {
             tag: "v99.0.0".into(),
             version: craft_update::parse_version("99.0.0"),
-            name: "LightCraft 99.0.0".into(),
-            html_url: "https://github.com/storytold/lightcraft/releases/tag/v99.0.0".into(),
+            name: "LightStrike 99.0.0".into(),
+            html_url: "https://github.com/Gerbzz/LightStrike/releases/tag/v99.0.0".into(),
             ..Default::default()
         };
         // A missing pins file means stable releases, whatever the launcher on this machine chose.
@@ -538,8 +538,8 @@ mod tests {
         let release = craft_update::Release {
             tag: "v99.0.0".into(),
             version: craft_update::parse_version("99.0.0"),
-            name: "LightCraft 99.0.0".into(),
-            html_url: "https://github.com/storytold/lightcraft/releases/tag/v99.0.0".into(),
+            name: "LightStrike 99.0.0".into(),
+            html_url: "https://github.com/Gerbzz/LightStrike/releases/tag/v99.0.0".into(),
             ..Default::default()
         };
         offer_and_wait(&mut app.updates_rt.updater, release);

@@ -5,7 +5,7 @@
   "sources": [
     "lightcraft.wxs"
   ],
-  "icon": "assets/app-icon/lightcraft.ico",
+  "icon": "assets/branding/platform/LightStrike.ico",
   "localization": [],
   "extensions": [
     "UI",

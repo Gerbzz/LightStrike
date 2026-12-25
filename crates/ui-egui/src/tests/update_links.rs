@@ -9,7 +9,7 @@ use crate::headless::Headless;
 use crate::{LightcraftApp, Services};
 
 const SETTLE: Duration = Duration::from_secs(60);
-const RELEASE: &str = "https://github.com/storytold/lightcraft/releases/tag/v99.0.0";
+const RELEASE: &str = "https://github.com/Gerbzz/LightStrike/releases/tag/v99.0.0";
 
 fn text_rect(h: &Headless, text: &str) -> Option<egui::Rect> {
     h.view.painted_shapes().into_iter().find_map(|s| match s {
@@ -37,7 +37,7 @@ fn click_in_prompt(target: &str, answer: Result<(), String>) -> (Headless, Arc<M
     h.app.updates_rt.offer(craft_update::Release {
         tag: "v99.0.0".into(),
         version: craft_update::parse_version("99.0.0"),
-        name: "LightCraft 99.0.0".into(),
+        name: "LightStrike 99.0.0".into(),
         html_url: RELEASE.into(),
         ..Default::default()
     });

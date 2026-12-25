@@ -21,7 +21,7 @@ pub(super) fn agents_tab(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens)
         hint(
             ui,
             t,
-            "AI apps reach the open LightCraft window once ArtCraft Launcher › Settings › AI agents is available on this computer. Until then they work with LightCraft without a window.",
+            "AI apps reach the open LightStrike window once PWDS Strike Launcher › Settings › AI agents is available on this computer. Until then they work with LightStrike without a window.",
         );
         return;
     }

@@ -19,7 +19,7 @@
 
 - **Foundation:** Upgraded onto [LightCraft `v0.24.0`](https://github.com/storytold/lightcraft) (commit `d6ba0821586b532c9197f28137a756d437dc9597`, +9,526 commits ahead of the prior `0da998f2` snapshot), built on Rust 2024 (`rust-version = "1.95"`), `egui 0.37`, `wgpu 30`, `craft-libs`, `lightcraft-film`, and `lightcraft-wincolor`.
 - **LightStrike identity:** Uses `%APPDATA%\LightStrike` for settings (`LIGHTSTRIKE_CONFIG_DIR` override), `Pictures/LightStrike Library` by default (`LIGHTSTRIKE_LIBRARY` override), `com.pwds.lightstrike` app ID, approved LightStrike vector/ICO/ICNS icons, and disables all upstream ArtCraft auto-update checks (`disable_updates()`).
-- **Details:** See [SOURCE_SCOPE.md](SOURCE_SCOPE.md), [ATTRIBUTION.md](ATTRIBUTION.md), and [docs/LIGHTSTRIKE_STATUS.md](docs/LIGHTSTRIKE_STATUS.md).
+- **Details:** See [PROJECT.md](PROJECT.md), [SOURCE_SCOPE.md](SOURCE_SCOPE.md), [ATTRIBUTION.md](ATTRIBUTION.md), and [docs/LIGHTSTRIKE_STATUS.md](docs/LIGHTSTRIKE_STATUS.md).
 
 ![LightStrike native editor with a repository-generated synthetic fixture](docs/images/lightstrike-native-editor-windows2025-20261023.png)
 

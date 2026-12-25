@@ -233,7 +233,7 @@ impl Backend for Live {
                         format!("`{method}` needs the desktop app: start `lightcraft --control 7980` and run the MCP server with `--connect`")
                     } else {
                         format!(
-                            "`{method}` needs the {app} window, and agents can't use it now: turn {app} on in ArtCraft Launcher › Settings › AI agents, open {app}, and then restart the MCP server: a session that started without a window keeps working without one."
+                            "`{method}` needs the {app} window, and agents can't use it now: turn {app} on in PWDS Strike Launcher › Settings › AI agents, open {app}, and then restart the MCP server: a session that started without a window keeps working without one."
                         )
                     });
                 }
@@ -444,7 +444,7 @@ mod tests {
         let listed = names(&mut off);
         assert!(!listed.iter().any(|n| n == "click" || n == "ui_screenshot"), "{listed:?}");
         let err = off.call("ui.screenshot", json!({})).unwrap_err();
-        assert_eq!(err.contains("ArtCraft Launcher"), agents::mcp_flag(), "{err}");
+        assert_eq!(err.contains("PWDS Strike Launcher"), agents::mcp_flag(), "{err}");
         assert_eq!(err.contains("--connect"), !agents::mcp_flag(), "{err}");
         let _ = std::fs::remove_dir_all(dir);
 

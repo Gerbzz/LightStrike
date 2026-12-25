@@ -51,10 +51,12 @@ fn extra_forbidden_roots_with(env: &impl Fn(&str) -> Option<OsString>, pictures:
         // The MSI's default per-machine folder (lightcraft.wxs); a per-user install goes under
         // Programs, and a custom folder is fenced by `craft-nightly` via the executable directory.
         if let Some(local) = non_empty_abs(env, "LOCALAPPDATA") {
+            roots.push(local.join("Programs").join("PWDS").join("LightStrike"));
             roots.push(local.join("Programs").join("ArtCraft").join("LightCraft"));
         }
         for key in ["ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"] {
             if let Some(base) = non_empty_abs(env, key) {
+                roots.push(base.join("PWDS").join("LightStrike"));
                 roots.push(base.join("ArtCraft").join("LightCraft"));
             }
         }
@@ -146,21 +148,21 @@ mod tests {
         let translated = fake_home.join("Afbeeldingen");
         let spec = app_profile_spec_with(|key| env.get(key).cloned(), Some(translated.clone()));
         assert_eq!(spec.app_id, "lightcraft");
-        assert_eq!(spec.display_name, "LightCraft");
-        assert_eq!(spec.stable_dir_names, &["LightCraft", "lightcraft"]);
-        assert_eq!(spec.stable_package_id, "ai.storyteller.lightcraft");
-        assert_eq!(spec.nightly_package_id, "ai.storyteller.lightcraft.nightly");
+        assert_eq!(spec.display_name, "LightStrike");
+        assert_eq!(spec.stable_dir_names, &["LightStrike", "lightstrike", "LightCraft", "lightcraft"]);
+        assert_eq!(spec.stable_package_id, "com.pwds.lightstrike");
+        assert_eq!(spec.nightly_package_id, "com.pwds.lightstrike.nightly");
         assert_eq!(spec.profile_root_env, None);
-        assert_eq!(spec.forbidden_env_vars, &["LIGHTCRAFT_CONFIG_DIR", "LIGHTCRAFT_LIBRARY"]);
-        assert_eq!(spec.portable_markers, &["portable.txt", "LightCraft.portable"]);
+        assert_eq!(spec.forbidden_env_vars, &["LIGHTSTRIKE_CONFIG_DIR", "LIGHTSTRIKE_LIBRARY", "LIGHTCRAFT_CONFIG_DIR", "LIGHTCRAFT_LIBRARY"]);
+        assert_eq!(spec.portable_markers, &["portable.txt", "LightStrike.portable"]);
         assert_eq!(spec.folder_only_entries, &PROFILE_FOLDERS);
         assert!(
-            spec.extra_forbidden_roots.contains(&fake_home.join("Pictures").join("LightCraft Library")),
+            spec.extra_forbidden_roots.contains(&fake_home.join("Pictures").join("LightStrike Library")),
             "stable default library must be fenced: {:?}",
             spec.extra_forbidden_roots
         );
         assert!(
-            spec.extra_forbidden_roots.contains(&translated.join("LightCraft Library")),
+            spec.extra_forbidden_roots.contains(&translated.join("LightStrike Library")),
             "stable default library in a translated Pictures folder must be fenced: {:?}",
             spec.extra_forbidden_roots
         );
@@ -180,6 +182,8 @@ mod tests {
 
         #[cfg(target_os = "windows")]
         {
+            assert!(spec.extra_forbidden_roots.contains(&fake_home.join("AppData").join("Local").join("Programs").join("PWDS").join("LightStrike")));
+            assert!(spec.extra_forbidden_roots.contains(&PathBuf::from(r"C:\Program Files").join("PWDS").join("LightStrike")));
             assert!(
                 spec.extra_forbidden_roots.contains(&fake_home.join("AppData").join("Local").join("Programs").join("ArtCraft").join("LightCraft"))
             );

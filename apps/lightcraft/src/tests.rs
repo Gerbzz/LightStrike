@@ -977,7 +977,7 @@ fn a_link_opener_is_not_waited_for() {
     use crate::platform::{launch, open_url_with};
     let dir = Scratch::new();
     let (gate, passed, seen) = (dir.0.join("gate"), dir.0.join("passed"), dir.0.join("seen"));
-    let url = "https://github.com/storytold/lightcraft";
+    let url = "https://github.com/Gerbzz/LightStrike";
     // a fake opener that records the link it was given, then waits at a gate this test opens only after the
     // handler has returned (but gives up after two minutes, so a failed assertion cannot leave it polling a
     // removed scratch directory for ever); the paths are arguments, so no quoting of the temp path is involved
@@ -1032,7 +1032,7 @@ fn a_link_opener_is_not_waited_for() {
 fn open_url_hands_https_links_to_the_browser_command() {
     assert!(crate::platform::open_url("http://example.com").is_err(), "only https links");
     assert!(crate::platform::open_url("file:///etc/passwd").is_err());
-    let url = "https://github.com/storytold/lightcraft";
+    let url = "https://github.com/Gerbzz/LightStrike";
     let c = crate::platform::open_url_command(url);
     assert_eq!(c.get_args().last().map(|a| a.to_string_lossy().to_string()), Some(url.to_string()));
 }

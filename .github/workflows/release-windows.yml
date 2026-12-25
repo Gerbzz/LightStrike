@@ -1,0 +1,204 @@
+name: Release Windows x64
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: "Optional version override (defaults to Cargo.toml workspace version)"
+        required: false
+        default: ""
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+  LIGHTCRAFT_BUILD_CHANNEL: stable
+  LIGHTCRAFT_REQUIRE_WINRES: "1"
+
+jobs:
+  build-windows-x64:
+    name: Build & Package LightStrike (Windows x64)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Resolve release metadata
+        id: meta
+        shell: pwsh
+        env:
+          INPUT_RELEASE_VERSION: ${{ github.event.inputs.release_version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = $env:INPUT_RELEASE_VERSION
+          if (-not $version -and $env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME.StartsWith('v')) {
+            $version = $env:GITHUB_REF_NAME.Substring(1)
+          }
+          if (-not $version) {
+            $inWorkspacePkg = $false
+            foreach ($line in Get-Content 'Cargo.toml') {
+              if ($line -match '^\s*\[') {
+                $inWorkspacePkg = ($line.Trim() -eq '[workspace.package]')
+                continue
+              }
+              if ($inWorkspacePkg -and $line -match '^\s*version\s*=\s*"([^"]+)"') {
+                $version = $Matches[1]
+                break
+              }
+            }
+          }
+          if (-not $version) {
+            throw 'Unable to resolve LightStrike version from tag, input, or Cargo.toml'
+          }
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "commit=$env:GITHUB_SHA" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          Write-Output "Resolved LightStrike version: $version ($env:GITHUB_SHA)"
+
+      - name: Build Windows x64 release binaries
+        shell: pwsh
+        env:
+          LIGHTCRAFT_BUILD_SHA: ${{ github.sha }}
+          CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: "-C target-feature=+crt-static"
+        run: |
+          $ErrorActionPreference = 'Stop'
+          cargo build --release --locked --target x86_64-pc-windows-msvc -p lightcraft -p lightcraft-cli
+
+      - name: Verify PE headers and Windows branding metadata
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $binDir = 'target\x86_64-pc-windows-msvc\release'
+
+          function Get-PeHeader([string] $Path) {
+            $bytes = [System.IO.File]::ReadAllBytes($Path)
+            $pe = [BitConverter]::ToInt32($bytes, 0x3C)
+            return @{
+              Machine = [BitConverter]::ToUInt16($bytes, $pe + 4)
+              Subsystem = [BitConverter]::ToUInt16($bytes, $pe + 0x5C)
+            }
+          }
+
+          $checks = @(
+            @{ File = 'lightcraft.exe'; Subsystem = 2 },
+            @{ File = 'lightcraft-cli.exe'; Subsystem = 3 }
+          )
+          foreach ($check in $checks) {
+            $path = Join-Path $binDir $check.File
+            if (-not (Test-Path -LiteralPath $path)) {
+              throw "Missing expected binary: $path"
+            }
+            $hdr = Get-PeHeader $path
+            if ($hdr.Machine -ne 0x8664) {
+              throw "$($check.File) has unexpected PE machine 0x$('{0:X}' -f $hdr.Machine) (expected 0x8664)"
+            }
+            if ($hdr.Subsystem -ne $check.Subsystem) {
+              throw "$($check.File) has PE subsystem $($hdr.Subsystem) (expected $($check.Subsystem))"
+            }
+            Write-Output "Verified $($check.File): x64, PE subsystem $($hdr.Subsystem)"
+          }
+
+          $productName = (Get-Item -LiteralPath (Join-Path $binDir 'lightcraft.exe')).VersionInfo.ProductName
+          if ($productName -ne 'LightStrike') {
+            throw "Expected lightcraft.exe ProductName 'LightStrike', got '$productName'"
+          }
+          Write-Output "Verified lightcraft.exe VERSIONINFO ProductName: $productName"
+
+      - name: Package portable ZIP and build-manifest.json
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ steps.meta.outputs.version }}
+          RELEASE_COMMIT: ${{ steps.meta.outputs.commit }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = $env:RELEASE_VERSION
+          $commit = $env:RELEASE_COMMIT
+          $binDir = 'target\x86_64-pc-windows-msvc\release'
+          $stageDir = 'dist\stage'
+          $distDir = 'dist'
+          $zipName = 'LightStrike-windows-x64.zip'
+          $zipPath = Join-Path $distDir $zipName
+
+          Remove-Item -Recurse -Force $distDir -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
+
+          Copy-Item -LiteralPath (Join-Path $binDir 'lightcraft.exe') -Destination $stageDir
+          Copy-Item -LiteralPath (Join-Path $binDir 'lightcraft-cli.exe') -Destination $stageDir
+          Copy-Item -LiteralPath 'strike-app.json' -Destination $stageDir
+
+          Set-Content -LiteralPath (Join-Path $stageDir 'portable.txt') -Encoding Ascii -Value @(
+            'LightStrike portable mode: settings are stored in LightStrikeData beside lightcraft.exe when writable.'
+            'Otherwise, settings are stored in %APPDATA%\LightStrike.'
+            'LIGHTSTRIKE_CONFIG_DIR overrides both locations.'
+          )
+
+          foreach ($doc in @('README.md', 'PROJECT.md', 'ATTRIBUTION.md', 'NOTICE', 'LICENSE-MIT', 'LICENSE-APACHE')) {
+            if (Test-Path -LiteralPath $doc) {
+              Copy-Item -LiteralPath $doc -Destination $stageDir
+            }
+          }
+          if (Test-Path -LiteralPath 'assets\fonts\OFL-Inter.txt') {
+            Copy-Item -LiteralPath 'assets\fonts\OFL-Inter.txt' -Destination $stageDir
+          }
+
+          Compress-Archive -Path (Join-Path $stageDir '*') -DestinationPath $zipPath -CompressionLevel Optimal -Force
+
+          $zipHash = (Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          $guiHash = (Get-FileHash -LiteralPath (Join-Path $stageDir 'lightcraft.exe') -Algorithm SHA256).Hash.ToLowerInvariant()
+          $cliHash = (Get-FileHash -LiteralPath (Join-Path $stageDir 'lightcraft-cli.exe') -Algorithm SHA256).Hash.ToLowerInvariant()
+
+          $manifest = [ordered]@{
+            id = 'lightstrike'
+            name = 'LightStrike'
+            repo = 'Gerbzz/LightStrike'
+            version = $version
+            commit = $commit
+            built_at_utc = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
+            target = 'x86_64-pc-windows-msvc'
+            binary_name = 'lightcraft.exe'
+            cli_binary_name = 'lightcraft-cli.exe'
+            artifact = $zipName
+            sha256 = $zipHash
+            checksums = [ordered]@{
+              $zipName = $zipHash
+              'lightcraft.exe' = $guiHash
+              'lightcraft-cli.exe' = $cliHash
+            }
+          }
+          $manifest | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $distDir 'build-manifest.json') -Encoding utf8
+          "$zipHash  $zipName" | Set-Content -LiteralPath (Join-Path $distDir 'SHA256SUMS.txt') -Encoding ascii
+
+          Remove-Item -Recurse -Force $stageDir
+          Get-ChildItem -LiteralPath $distDir | Select-Object Name, Length
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LightStrike-windows-x64
+          path: |
+            dist/LightStrike-windows-x64.zip
+            dist/build-manifest.json
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "LightStrike ${{ github.ref_name }}"
+          generate_release_notes: true
+          files: |
+            dist/LightStrike-windows-x64.zip
+            dist/build-manifest.json
+            dist/SHA256SUMS.txt

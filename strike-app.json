@@ -1,0 +1,15 @@
+{
+  "id": "lightstrike",
+  "name": "LightStrike",
+  "repo": "Gerbzz/LightStrike",
+  "category": "Photography",
+  "lane": "bucket_a",
+  "upstream": "https://github.com/storytold/lightcraft",
+  "upstream_commit": "d6ba0821586b532c9197f28137a756d437dc9597",
+  "stack": "rust-egui-wgpu",
+  "binary_name": "lightcraft.exe",
+  "cli_binary_name": "lightcraft-cli.exe",
+  "portable_zip_pattern": "LightStrike-windows-x64.zip",
+  "appdata_dir": "%APPDATA%\\LightStrike",
+  "release_workflow": ".github/workflows/release-windows.yml"
+}

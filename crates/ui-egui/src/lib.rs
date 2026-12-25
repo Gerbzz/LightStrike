@@ -9,8 +9,13 @@
 /// LightStrike metadata for craft-update (updates are disabled in LightStrike builds).
 #[cfg(not(target_arch = "wasm32"))]
 pub const UPDATE_APP: craft_update::app::App = craft_update::app::App {
+    id: "lightstrike",
+    name: "LightStrike",
+    repo: "Gerbzz/LightStrike",
+    developer: "PWDS",
+    bundle_id_override: Some("com.pwds.lightstrike"),
     icon_png: Some(include_bytes!("../../../assets/branding/platform/LightStrike-128.png")),
-    accent: Some([0xec, 0xa2, 0x49]),
+    accent: Some([0x0e, 0xa5, 0xe9]),
     ..craft_update::suite::LIGHTCRAFT
 };
 

@@ -12,9 +12,9 @@
          Installer caches the icon under this name (issue #6402; checked by check-icons.ps1). -->
     <Icon Id="LightcraftIcon.exe" SourceFile="$(var.IconPath)" />
     <Property Id="ARPPRODUCTICON" Value="LightcraftIcon.exe" />
-    <Property Id="ARPURLINFOABOUT" Value="https://getartcraft.com/apps/lightcraft" />
-    <Property Id="ARPURLUPDATEINFO" Value="https://getartcraft.com/apps/lightcraft" />
-    <Property Id="ARPHELPLINK" Value="https://discord.gg/artcraft" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/Gerbzz/LightStrike" />
+    <Property Id="ARPURLUPDATEINFO" Value="https://github.com/Gerbzz/LightStrike/releases" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/Gerbzz/LightStrike/issues" />
 
     <StandardDirectory Id="ProgramFiles6432Folder">
       <Directory Id="CraftSuiteFolder" Name="ArtCraft">
