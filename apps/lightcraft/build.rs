@@ -25,8 +25,7 @@ fn main() {
             std::process::exit(1);
         }
     };
-    println!("cargo:rerun-if-changed=../../assets/app-icon/lightcraft.ico");
-    println!("cargo:rerun-if-changed=../../assets/app-icon/lightcraft-nightly.ico");
+    println!("cargo:rerun-if-changed=../../assets/branding/platform/LightStrike.ico");
     println!("cargo:rerun-if-env-changed=LIGHTCRAFT_REQUIRE_WINRES");
     println!("cargo:rerun-if-env-changed=LIGHTCRAFT_VERSION");
     println!("cargo:rerun-if-env-changed=LIGHTCRAFT_OVERRIDE_VERSION");
@@ -56,12 +55,12 @@ fn main() {
     }
     let mut res = winresource::WindowsResource::new();
     res.set_icon(build_channel::windows_icon_path(nightly))
-        .set("ProductName", if nightly { "LightCraft Nightly" } else { "LightCraft" })
+        .set("ProductName", if nightly { "LightStrike Nightly" } else { "LightStrike" })
         .set(
             "FileDescription",
-            if nightly { "LightCraft Nightly photo library and raw developer" } else { "LightCraft photo library and raw developer" },
+            if nightly { "LightStrike Nightly photo library and raw developer" } else { "LightStrike photo library and raw developer" },
         )
-        .set("LegalCopyright", "Copyright (c) the LightCraft authors. MIT OR Apache-2.0.")
+        .set("LegalCopyright", "Copyright (c) PWDS and the LightCraft contributors. MIT OR Apache-2.0.")
         .set("OriginalFilename", "lightcraft.exe")
         .set("InternalName", "lightcraft");
     if nightly {

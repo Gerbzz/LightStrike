@@ -1,31 +1,23 @@
-//! Community and project links (Help menu, About dialog, top-bar Discord button).
+//! Independent LightStrike project and upstream attribution links.
 
-/// The app's id in ArtCraft URLs.
-pub const APP: &str = "lightcraft";
-/// The ArtCraft community Discord.
-pub const DISCORD: &str = "https://discord.gg/artcraft";
-/// The ArtCraft website.
-pub const WEBSITE: &str = "https://getartcraft.com";
-/// This app's page on the ArtCraft website.
-pub const APP_PAGE: &str = "https://getartcraft.com/apps/lightcraft";
-/// This app's source repository.
-pub const GITHUB: &str = "https://github.com/storytold/lightcraft";
+/// The independent LightStrike source repository.
+pub const GITHUB: &str = "https://github.com/Gerbzz/LightStrike";
+/// The upstream LightCraft project, credited without implying its endorsement.
+pub const UPSTREAM: &str = "https://github.com/storytold/lightcraft";
+/// Default project link target.
+pub const WEBSITE: &str = GITHUB;
+/// The user documentation (docs/ in the repository).
+pub const HELP: &str = "https://github.com/Gerbzz/LightStrike/tree/main/docs";
+/// Where feedback and bug reports go.
+pub const FEEDBACK: &str = "https://github.com/Gerbzz/LightStrike/issues/new";
 
 /// (UI command id, menu label, URL) for each link, in Help-menu order.
-/// The user documentation (docs/ in the repository).
-pub const HELP: &str = "https://github.com/storytold/lightcraft/tree/main/docs";
-
 pub const LINKS: &[(&str, &str, &str)] = &[
-    ("app.help", "LightCraft Help", HELP),
-    ("app.discord", "Join the ArtCraft Discord…", DISCORD),
-    ("app.website", "LightCraft Website", APP_PAGE),
-    ("app.github", "LightCraft on GitHub", GITHUB),
-    ("app.artcraft", "ArtCraft Website", WEBSITE),
+    ("app.help", "LightStrike Help", HELP),
+    ("app.website", "Original LightCraft source", UPSTREAM),
+    ("app.github", "LightStrike on GitHub", GITHUB),
     ("app.feedback", "Send Feedback…", FEEDBACK),
 ];
-
-/// Where feedback and bug reports go.
-pub const FEEDBACK: &str = "https://github.com/storytold/lightcraft/issues/new";
 
 /// The URL behind a link command id.
 pub fn url_of(cmd: &str) -> Option<&'static str> {
@@ -44,13 +36,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn links_are_https_and_name_this_app() {
+    fn links_are_https_and_credit_the_source() {
         for (id, label, url) in LINKS {
             assert!(url.starts_with("https://"), "{id}");
             assert!(!label.is_empty());
             assert_eq!(url_of(id), Some(*url));
         }
-        assert!(APP_PAGE.ends_with(&format!("/apps/{APP}")));
-        assert!(GITHUB.ends_with(&format!("/storytold/{APP}")));
+        assert!(GITHUB.ends_with("/Gerbzz/LightStrike"));
+        assert!(UPSTREAM.ends_with("/storytold/lightcraft"));
     }
 }

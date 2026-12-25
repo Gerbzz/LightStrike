@@ -41,6 +41,8 @@ enum CheckResultResponse {
 }
 
 pub(crate) struct Runtime {
+    /// LightStrike disables upstream ArtCraft update checks by default (`disable_updates()`).
+    disabled: bool,
     #[cfg(not(target_arch = "wasm32"))]
     updater: Updater,
     /// Where the updater puts its startup prompt; it runs on frames with no other LightCraft modal open.
@@ -72,6 +74,7 @@ impl Runtime {
 impl Default for Runtime {
     fn default() -> Self {
         Self {
+            disabled: true,
             #[cfg(not(target_arch = "wasm32"))]
             updater: Updater::new(&crate::UPDATE_APP, env!("CARGO_PKG_VERSION")).with_translator(translate),
             #[cfg(not(target_arch = "wasm32"))]
@@ -91,17 +94,32 @@ impl Default for Runtime {
 }
 
 impl LightcraftApp {
+    /// Disable all upstream ArtCraft update checks and self-update prompts.
+    pub fn disable_updates(&mut self) {
+        self.updates_rt.disabled = true;
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            self.updates_rt.startup_check = false;
+            self.updates_rt.check_requested = false;
+        }
+    }
+
+    /// Whether upstream update checks are disabled in this build.
+    pub fn updates_disabled(&self) -> bool {
+        self.updates_rt.disabled
+    }
+
     /// Whether the app asks for a newer release when it starts (off until the desktop app turns it on).
     #[cfg(not(target_arch = "wasm32"))]
     pub fn set_startup_update_check(&mut self, on: bool) {
-        self.updates_rt.startup_check = on;
+        self.updates_rt.startup_check = on && !self.updates_rt.disabled;
     }
 
     /// Starts the helper of a ready update, which installs it once the process has exited. Call it
     /// in `on_exit` when the process ends there without dropping the app.
     #[cfg(not(target_arch = "wasm32"))]
     pub fn start_pending_update(&mut self) {
-        if crate::channel::is_nightly() {
+        if self.updates_rt.disabled || crate::channel::is_nightly() {
             return;
         }
         self.updates_rt.updater.start_pending_update();
@@ -119,7 +137,8 @@ fn another_modal_open(app: &LightcraftApp) -> bool {
 pub(crate) fn blocks_input(app: &LightcraftApp) -> bool {
     #[cfg(not(target_arch = "wasm32"))]
     {
-        !crate::channel::is_nightly()
+        !app.updates_rt.disabled
+            && !crate::channel::is_nightly()
             && !another_modal_open(app)
             && (app.updates_rt.updater.prompt_open() || !matches!(app.updates_rt.updater.status(), Status::Idle | Status::Updated(_)))
     }
@@ -131,11 +150,14 @@ pub(crate) fn blocks_input(app: &LightcraftApp) -> bool {
 }
 
 pub(crate) fn check(app: &mut LightcraftApp) -> Result<Value, String> {
+    if app.updates_rt.disabled {
+        return Err("Automatic update checks are disabled in LightStrike. Check PWDS Strike Launcher or GitHub Releases for updates.".into());
+    }
     #[cfg(not(target_arch = "wasm32"))]
     {
         if crate::channel::is_nightly() {
             // Also keeps a command-palette or shortcut invocation from asking the stable feed.
-            return Err("LightCraft Nightly is updated by the ArtCraft Launcher".into());
+            return Err("LightStrike Nightly updates are managed externally".into());
         }
         app.updates_rt.check_requested = true;
         if let Some(ctx) = &app.updates_rt.repaint {
@@ -152,7 +174,7 @@ pub(crate) fn check(app: &mut LightcraftApp) -> Result<Value, String> {
 }
 
 pub(crate) fn tick(app: &mut LightcraftApp, ctx: &egui::Context) {
-    if craft::ui::runtime::measure::active(ctx) {
+    if app.updates_rt.disabled || craft::ui::runtime::measure::active(ctx) {
         return;
     }
     #[cfg(not(target_arch = "wasm32"))]
@@ -340,7 +362,7 @@ fn result_body(ui: &mut egui::Ui, status: &Status) {
 
 pub(crate) fn show(app: &mut LightcraftApp, ctx: &egui::Context) {
     // Measurement must not consume keys, dismiss outcomes, or start the retained updater's actions.
-    if craft::ui::runtime::measure::active(ctx) {
+    if app.updates_rt.disabled || craft::ui::runtime::measure::active(ctx) {
         return;
     }
     #[cfg(not(target_arch = "wasm32"))]

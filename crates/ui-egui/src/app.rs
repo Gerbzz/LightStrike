@@ -175,6 +175,7 @@ impl LightcraftApp {
             #[cfg(target_arch = "wasm32")]
             font_fetcher: None,
             fonts_ready: false,
+            startup_brand_until: None,
             last_time: 0.0,
             canvas_rect: None,
             image_rect: None,
@@ -1463,6 +1464,16 @@ impl LightcraftApp {
         }
     }
 
+    /// Show a short branded introduction on native launch, without delaying headless work.
+    pub fn begin_startup_brand(&mut self) {
+        self.begin_startup_brand_for(std::time::Duration::from_millis(1200));
+    }
+
+    /// Let a snapshot host hold the same screen long enough to capture it.
+    pub fn begin_startup_brand_for(&mut self, duration: std::time::Duration) {
+        self.startup_brand_until = Some(crate::now_ms() + duration.as_secs_f64() * 1000.0);
+    }
+
     /// Lay out the whole window: input/setup for the known UI phase, then presentation, then the
     /// frame bookkeeping. A hidden `run_logic` never reaches this.
     pub fn ui(&mut self, ui: &mut egui::Ui) {
@@ -1471,6 +1482,11 @@ impl LightcraftApp {
         self.drain_ui_completions(&ctx);
         if !self.fonts_ready {
             ctx.request_repaint();
+            return;
+        }
+        if self.startup_brand_until.is_some_and(|until| crate::now_ms() < until) {
+            crate::brand::startup(ui);
+            ctx.request_repaint_after(std::time::Duration::from_millis(33));
             return;
         }
         let escape = std::mem::take(&mut self.text_save_escape) || ctx.input(|i| i.key_pressed(egui::Key::Escape));

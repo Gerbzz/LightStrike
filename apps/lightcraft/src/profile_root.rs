@@ -22,12 +22,12 @@ pub fn app_profile_spec() -> AppProfileSpec {
 pub(crate) fn app_profile_spec_with(env: impl Fn(&str) -> Option<OsString>, pictures: Option<PathBuf>) -> AppProfileSpec {
     AppProfileSpec {
         app_id: APP_ID,
-        display_name: "LightCraft",
-        stable_dir_names: &["LightCraft", "lightcraft"],
-        stable_package_id: "ai.storyteller.lightcraft",
-        nightly_package_id: "ai.storyteller.lightcraft.nightly",
+        display_name: "LightStrike",
+        stable_dir_names: &["LightStrike", "lightstrike", "LightCraft", "lightcraft"],
+        stable_package_id: "com.pwds.lightstrike",
+        nightly_package_id: "com.pwds.lightstrike.nightly",
         profile_root_env: None,
-        forbidden_env_vars: &["LIGHTCRAFT_CONFIG_DIR", "LIGHTCRAFT_LIBRARY"],
+        forbidden_env_vars: &["LIGHTSTRIKE_CONFIG_DIR", "LIGHTSTRIKE_LIBRARY", "LIGHTCRAFT_CONFIG_DIR", "LIGHTCRAFT_LIBRARY"],
         portable_markers: &PORTABLE_MARKERS,
         folder_only_entries: &PROFILE_FOLDERS,
         extra_forbidden_roots: extra_forbidden_roots_with(&env, pictures),

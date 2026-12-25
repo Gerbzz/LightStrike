@@ -937,7 +937,7 @@ fn dialog_title(app: &LightcraftApp, dlg: &Dialog) -> String {
         // (nothing to download from in this build: the dialog explains the manual install)
         Dialog::SamModel { .. } if sam_by_hand(&app.session.segmenter) => "Install the SAM 3 Model",
         Dialog::SamModel { .. } => "Download the SAM 3 Model?",
-        Dialog::About => "About LightCraft",
+        Dialog::About => "About LightStrike",
         Dialog::Shortcuts => "Keyboard Shortcuts",
         Dialog::ViewOptions => "View Options",
     }
@@ -2519,15 +2519,14 @@ pub(crate) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
         Some(commit) => format!("{} · Nightly build {}", crate::channel::display_version(), &commit[..commit.len().min(12)]),
         None => crate::channel::display_version(),
     };
-    let info = AboutInfo::new(crate::channel::name(), crate::i18n::tr("A clean-room, pure-Rust photo library and raw developer."), version)
-        .community(AboutLink::new(crate::i18n::tr("Join the ArtCraft Discord"), crate::links::DISCORD))
+    let info = AboutInfo::new(crate::channel::name(), crate::i18n::tr("Independent PWDS fork of LightCraft — photo library and raw developer."), version)
         .links([
-            AboutLink::new(crate::i18n::tr("LightCraft website"), crate::links::APP_PAGE),
-            AboutLink::new(crate::i18n::tr("Source code on GitHub"), crate::links::GITHUB),
-            AboutLink::new(crate::i18n::tr("ArtCraft — more creative apps"), crate::links::WEBSITE),
+            AboutLink::new(crate::i18n::tr("LightStrike on GitHub"), crate::links::GITHUB),
+            AboutLink::new(crate::i18n::tr("LightStrike documentation"), crate::links::HELP),
+            AboutLink::new(crate::i18n::tr("Original LightCraft source"), crate::links::UPSTREAM),
         ])
         .built_with(crate::i18n::tr_format!(
-            "MIT OR Apache-2.0. Fonts: {} (OFL). Icons: original.",
+            "Based on LightCraft by the ArtCraft Team and contributors (MIT OR Apache-2.0; crates/segment Apache-2.0). Fonts: {} (OFL). PWDS mark has separate brand terms.",
             crate::theme::font_credits(app.chinese_font.is_some())
         ));
     // The app owns the open state. An unbound dialog remembers that OK closed it and opens only a backdrop next time.

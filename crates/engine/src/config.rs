@@ -24,9 +24,9 @@ use std::sync::OnceLock;
 use crate::Session;
 
 /// Files beside the executable that switch on portable mode (either one; contents are ignored).
-pub const PORTABLE_MARKERS: [&str; 2] = ["portable.txt", "LightCraft.portable"];
+pub const PORTABLE_MARKERS: [&str; 2] = ["portable.txt", "LightStrike.portable"];
 /// The data folder created beside the executable in portable mode.
-pub const PORTABLE_DATA_DIR: &str = "LightCraftData";
+pub const PORTABLE_DATA_DIR: &str = "LightStrikeData";
 
 #[derive(Clone, Copy)]
 enum Platform {
@@ -85,7 +85,7 @@ fn config_dir_from(
 /// gives way to `HOME`): it would put the settings folder, and the logs and crash log in it, under
 /// whatever directory LightCraft was started in (issue #2572).
 fn config_dir_with(platform: Platform, env: impl Fn(&str) -> Option<OsString>, portable: impl FnOnce() -> Option<PathBuf>) -> Option<PathBuf> {
-    if let Some(dir) = env("LIGHTCRAFT_CONFIG_DIR") {
+    if let Some(dir) = env("LIGHTSTRIKE_CONFIG_DIR").or_else(|| env("LIGHTCRAFT_CONFIG_DIR")) {
         return (!dir.is_empty()).then(|| PathBuf::from(dir));
     }
     if let Some(dir) = portable() {
@@ -95,9 +95,9 @@ fn config_dir_with(platform: Platform, env: impl Fn(&str) -> Option<OsString>, p
     // and on Windows `\foo` or `C:foo` would follow the current drive or its folder (#2572).
     let folder = |name: &str| env(name).filter(|dir| fully_qualified(platform, dir)).map(PathBuf::from);
     match platform {
-        Platform::Mac => folder("HOME").map(|h| h.join("Library/Application Support/LightCraft")),
-        Platform::Windows => folder("APPDATA").map(|a| a.join("LightCraft")),
-        Platform::Other => folder("XDG_CONFIG_HOME").or_else(|| folder("HOME").map(|h| h.join(".config"))).map(|c| c.join("lightcraft")),
+        Platform::Mac => folder("HOME").map(|h| h.join("Library/Application Support/LightStrike")),
+        Platform::Windows => folder("APPDATA").map(|a| a.join("LightStrike")),
+        Platform::Other => folder("XDG_CONFIG_HOME").or_else(|| folder("HOME").map(|h| h.join(".config"))).map(|c| c.join("lightstrike")),
     }
 }
 
@@ -139,10 +139,10 @@ fn cache_dir_with(platform: Platform, env: impl Fn(&str) -> Option<OsString>, po
     }
     let set = |name: &str| env(name).filter(|v| !v.is_empty());
     match platform {
-        Platform::Mac => set("HOME").map(|h| PathBuf::from(h).join("Library/Caches/LightCraft")),
-        Platform::Windows => set("LOCALAPPDATA").map(|a| PathBuf::from(a).join("LightCraft").join("Cache")),
+        Platform::Mac => set("HOME").map(|h| PathBuf::from(h).join("Library/Caches/LightStrike")),
+        Platform::Windows => set("LOCALAPPDATA").map(|a| PathBuf::from(a).join("LightStrike").join("Cache")),
         Platform::Other => {
-            set("XDG_CACHE_HOME").map(PathBuf::from).or_else(|| set("HOME").map(|h| PathBuf::from(h).join(".cache"))).map(|c| c.join("lightcraft"))
+            set("XDG_CACHE_HOME").map(PathBuf::from).or_else(|| set("HOME").map(|h| PathBuf::from(h).join(".cache"))).map(|c| c.join("lightstrike"))
         }
     }
 }
@@ -178,7 +178,7 @@ pub fn settings_are_portable() -> bool {
 
 /// By the order of [`config_dir_from`]: a Nightly profile and `$LIGHTCRAFT_CONFIG_DIR` come before portable mode.
 fn settings_are_portable_from(profile: Option<&Path>, env: impl Fn(&str) -> Option<OsString>, portable: impl FnOnce() -> Option<PathBuf>) -> bool {
-    profile.is_none() && env("LIGHTCRAFT_CONFIG_DIR").is_none() && portable().is_some()
+    profile.is_none() && env("LIGHTSTRIKE_CONFIG_DIR").is_none() && env("LIGHTCRAFT_CONFIG_DIR").is_none() && portable().is_some()
 }
 
 /// `<exe_dir>/LightCraftData` when `exe_dir` holds a portable marker; `Err` says why a marked folder
@@ -367,16 +367,16 @@ mod config_tests {
             "XDG_CACHE_HOME" => Some(OsString::from("")),
             _ => None,
         };
-        assert_eq!(cache_dir_with(Platform::Mac, env, || None), Some(PathBuf::from("/home/u/Library/Caches/LightCraft")));
-        assert_eq!(cache_dir_with(Platform::Windows, env, || None), Some(PathBuf::from("/local").join("LightCraft").join("Cache")));
+        assert_eq!(cache_dir_with(Platform::Mac, env, || None), Some(PathBuf::from("/home/u/Library/Caches/LightStrike")));
+        assert_eq!(cache_dir_with(Platform::Windows, env, || None), Some(PathBuf::from("/local").join("LightStrike").join("Cache")));
         assert_eq!(
             cache_dir_with(Platform::Other, env, || None),
-            Some(PathBuf::from("/home/u/.cache").join("lightcraft")),
+            Some(PathBuf::from("/home/u/.cache").join("lightstrike")),
             "an empty XDG_CACHE_HOME is unset"
         );
         assert_eq!(
-            cache_dir_with(Platform::Other, env, || Some(PathBuf::from("/usb/LightCraftData"))),
-            Some(PathBuf::from("/usb/LightCraftData/Cache"))
+            cache_dir_with(Platform::Other, env, || Some(PathBuf::from("/usb/LightStrikeData"))),
+            Some(PathBuf::from("/usb/LightStrikeData/Cache"))
         );
         assert_eq!(cache_dir_with(Platform::Windows, |_| None, || None), None);
     }
@@ -384,14 +384,8 @@ mod config_tests {
     #[test]
     fn config_override_wins_without_reading_user_profile() {
         for platform in [Platform::Mac, Platform::Windows, Platform::Other] {
-            let actual = config_dir_with(
-                platform,
-                |name| {
-                    assert_eq!(name, "LIGHTCRAFT_CONFIG_DIR");
-                    Some(OsString::from("isolated/settings"))
-                },
-                no_portable_probe,
-            );
+            let actual =
+                config_dir_with(platform, |name| (name == "LIGHTCRAFT_CONFIG_DIR").then(|| OsString::from("isolated/settings")), no_portable_probe);
             assert_eq!(actual, Some(PathBuf::from("isolated/settings")));
         }
     }
@@ -399,17 +393,7 @@ mod config_tests {
     #[test]
     fn config_empty_override_disables_profile_without_reading_defaults() {
         for platform in [Platform::Mac, Platform::Windows, Platform::Other] {
-            assert_eq!(
-                config_dir_with(
-                    platform,
-                    |name| {
-                        assert_eq!(name, "LIGHTCRAFT_CONFIG_DIR");
-                        Some(OsString::new())
-                    },
-                    no_portable_probe
-                ),
-                None
-            );
+            assert_eq!(config_dir_with(platform, |name| (name == "LIGHTCRAFT_CONFIG_DIR").then(OsString::new), no_portable_probe), None);
         }
     }
 
@@ -425,17 +409,17 @@ mod config_tests {
         }
         assert_eq!(
             config_dir_from(None, Platform::Windows, |name| (name == "APPDATA").then(|| OsString::from(r"C:\Roaming")), || None),
-            Some(PathBuf::from(r"C:\Roaming").join("LightCraft"))
+            Some(PathBuf::from(r"C:\Roaming").join("LightStrike"))
         );
     }
 
     #[test]
     fn config_unset_override_keeps_platform_defaults() {
         let vars = [("HOME", "/user"), ("APPDATA", r"C:\Users\me\AppData\Roaming"), ("XDG_CONFIG_HOME", "/xdg")];
-        assert_eq!(resolve(Platform::Mac, &vars), Some(PathBuf::from("/user/Library/Application Support/LightCraft")));
-        assert_eq!(resolve(Platform::Windows, &vars), Some(PathBuf::from(r"C:\Users\me\AppData\Roaming").join("LightCraft")));
-        assert_eq!(resolve(Platform::Other, &vars), Some(PathBuf::from("/xdg/lightcraft")));
-        assert_eq!(resolve(Platform::Other, &[("HOME", "/user")]), Some(PathBuf::from("/user/.config/lightcraft")));
+        assert_eq!(resolve(Platform::Mac, &vars), Some(PathBuf::from("/user/Library/Application Support/LightStrike")));
+        assert_eq!(resolve(Platform::Windows, &vars), Some(PathBuf::from(r"C:\Users\me\AppData\Roaming").join("LightStrike")));
+        assert_eq!(resolve(Platform::Other, &vars), Some(PathBuf::from("/xdg/lightstrike")));
+        assert_eq!(resolve(Platform::Other, &[("HOME", "/user")]), Some(PathBuf::from("/user/.config/lightstrike")));
         for platform in [Platform::Mac, Platform::Windows, Platform::Other] {
             assert_eq!(resolve(platform, &[]), None);
         }
@@ -455,12 +439,12 @@ mod config_tests {
             assert_eq!(resolve(Platform::Other, &[("XDG_CONFIG_HOME", bad), ("HOME", bad)]), None, "both {bad:?}");
             assert_eq!(
                 resolve(Platform::Other, &[("XDG_CONFIG_HOME", bad), ("HOME", "/user")]),
-                Some(PathBuf::from("/user/.config/lightcraft")),
+                Some(PathBuf::from("/user/.config/lightstrike")),
                 "XDG_CONFIG_HOME={bad:?} falls back to HOME"
             );
             assert_eq!(
                 resolve(Platform::Other, &[("XDG_CONFIG_HOME", "/xdg"), ("HOME", bad)]),
-                Some(PathBuf::from("/xdg/lightcraft")),
+                Some(PathBuf::from("/xdg/lightstrike")),
                 "a usable XDG_CONFIG_HOME doesn't need HOME"
             );
         }
@@ -471,7 +455,7 @@ mod config_tests {
     #[test]
     fn windows_appdata_must_be_fully_qualified() {
         for good in [r"C:\Users\me\AppData\Roaming", "D:/Data", r"\\server\share\Roaming", r"\\?\C:\Users\me\AppData\Roaming"] {
-            assert_eq!(resolve(Platform::Windows, &[("APPDATA", good)]), Some(PathBuf::from(good).join("LightCraft")), "APPDATA={good:?}");
+            assert_eq!(resolve(Platform::Windows, &[("APPDATA", good)]), Some(PathBuf::from(good).join("LightStrike")), "APPDATA={good:?}");
         }
         for bad in [r"\foo", "/roaming", "C:foo", "C:", "c", r"\\"] {
             assert_eq!(resolve(Platform::Windows, &[("APPDATA", bad)]), None, "APPDATA={bad:?}");

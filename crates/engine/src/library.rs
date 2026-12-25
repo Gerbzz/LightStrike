@@ -43,7 +43,7 @@ use serde::{Deserialize, Serialize};
 use crate::{EngineError, Interaction, LibrarySource, Result, Selection, Session};
 
 /// Library directory name inside the user's Pictures folder.
-pub const DEFAULT_NAME: &str = "LightCraft Library";
+pub const DEFAULT_NAME: &str = "LightStrike Library";
 
 /// Whether `name` is one of a library folder's own files (`catalog.snap`, `catalog.log`, `catalog.lock`,
 /// `presets.json`, `view.json`, `prefs.json`), in any letter case.
@@ -137,7 +137,7 @@ pub fn default_dir() -> Option<PathBuf> {
     if let Some(root) = crate::config::profile_root() {
         return Some(root.join("Library"));
     }
-    if let Some(p) = std::env::var_os("LIGHTCRAFT_LIBRARY").filter(|p| !p.is_empty()) {
+    if let Some(p) = std::env::var_os("LIGHTSTRIKE_LIBRARY").or_else(|| std::env::var_os("LIGHTCRAFT_LIBRARY")).filter(|p| !p.is_empty()) {
         return Some(PathBuf::from(p));
     }
     let home = pictures_home();

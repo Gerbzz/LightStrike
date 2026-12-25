@@ -372,13 +372,11 @@ const LAYOUT: &[(&str, &[&str])] = &[
     (
         "Help",
         &[
-            "app.discord",
             "app.feedback",
             "app.reportBug",
             "---",
-            "app.website",
             "app.github",
-            "app.artcraft",
+            "app.website",
             "---",
             "app.help",
             "app.whatsNew",
@@ -387,7 +385,6 @@ const LAYOUT: &[(&str, &[&str])] = &[
             "app.openLogFolder",
             "@Debug",
             "---",
-            "app.checkForUpdates",
             "app.about",
         ],
     ),

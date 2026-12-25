@@ -6,17 +6,17 @@
 #![forbid(unsafe_code)]
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
-/// LightCraft as craft-update knows it, with its 128 px icon and accent colour: the update
-/// prompt shows both, and an AppImage's menu entry gets the icon.
+/// LightStrike metadata for craft-update (updates are disabled in LightStrike builds).
 #[cfg(not(target_arch = "wasm32"))]
 pub const UPDATE_APP: craft_update::app::App = craft_update::app::App {
-    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.lightcraft.png")),
-    accent: Some([0xf2, 0xa5, 0x16]),
+    icon_png: Some(include_bytes!("../../../assets/branding/platform/LightStrike-128.png")),
+    accent: Some([0xec, 0xa2, 0x49]),
     ..craft_update::suite::LIGHTCRAFT
 };
 
 #[cfg(not(target_arch = "wasm32"))]
 pub mod agents;
+pub mod brand;
 pub mod brush_live;
 pub mod bug_report;
 pub mod canvas_keys;
@@ -367,6 +367,8 @@ pub struct LightcraftApp {
     #[cfg(target_arch = "wasm32")]
     font_fetcher: Option<std::sync::Arc<dyn craft::ui::fonts::FontFetcher>>,
     fonts_ready: bool,
+    /// Native desktop introduction; headless sessions keep their normal first frame.
+    startup_brand_until: Option<f64>,
     last_time: f64,
     /// Rect of the photo canvas and the displayed image (screen points) from the last frame.
     pub canvas_rect: Option<egui::Rect>,

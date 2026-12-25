@@ -2,7 +2,6 @@
 name = "lightcraft"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
 publish = false
 default-run = "lightcraft"
 
@@ -10,8 +9,8 @@ default-run = "lightcraft"
 workspace = true
 
 [features]
-# rawnind-model offers the RawNIND download (CC BY 4.0, terms shown first); nothing is bundled
-default = ["denoise", "rawnind-model"]
+# rawnind-model offers the optional RawNIND download (kept off by default in LightStrike).
+default = ["denoise"]
 denoise = ["lightcraft-engine/denoise"]
 rawnind-model = ["denoise", "lightcraft-engine/rawnind-model"]
 # Open HEIC/HEIF photos (the optional craft-heif crate). Not default so distributors choose

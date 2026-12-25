@@ -2,9 +2,8 @@
 name = "lightcraft-cli"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
 publish = false
-description = "LightCraft command-line tool: headless render, command listing and the MCP server"
+description = "LightStrike command-line tool: headless render, command listing and the MCP server"
 
 [[bin]]
 name = "lightcraft-cli"
@@ -29,8 +28,8 @@ dhat = { workspace = true, optional = true }
 lightcraft-testkit = { workspace = true }
 
 [features]
-# rawnind-model offers the RawNIND download (CC BY 4.0, terms shown first); nothing is bundled
-default = ["denoise", "rawnind-model"]
+# rawnind-model offers the optional RawNIND download (kept off by default in LightStrike).
+default = ["denoise"]
 denoise = ["lightcraft-engine/denoise"]
 rawnind-model = ["denoise", "lightcraft-engine/rawnind-model"]
 # Heap profiling: `cargo run --release -p lightcraft-cli --features dhat-heap -- snapshot …` counts

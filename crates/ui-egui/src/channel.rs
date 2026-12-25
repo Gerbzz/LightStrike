@@ -7,11 +7,11 @@
 //! the installed artifact, not a window.
 
 /// Matches the `.desktop` file and hicolor icon name, so Wayland docks pick up the icon.
-pub const APP_ID: &str = "ai.storyteller.lightcraft";
+pub const APP_ID: &str = "com.pwds.lightstrike";
 /// The window/Wayland id and (on Windows) the AppUserModelID of the Nightly channel.
-pub const NIGHTLY_APP_ID: &str = "ai.storyteller.lightcraft.nightly-v1";
-pub const APP_NAME: &str = "LightCraft";
-pub const NIGHTLY_APP_NAME: &str = "LightCraft Nightly";
+pub const NIGHTLY_APP_ID: &str = "com.pwds.lightstrike.nightly-v1";
+pub const APP_NAME: &str = "LightStrike";
+pub const NIGHTLY_APP_NAME: &str = "LightStrike Nightly";
 
 /// Immutable startup identity. The desktop selects it before any UI/runtime service is created.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -125,9 +125,9 @@ mod tests {
         assert_eq!(identity(), LaunchIdentity::Stable);
         assert!(!is_nightly());
         assert_eq!(name(), APP_NAME);
-        assert_eq!(window_title(None), "LightCraft");
-        assert_eq!(window_title(Some("")), "LightCraft");
-        assert_eq!(window_title(Some("Wedding")), "LightCraft \u{2014} Wedding");
+        assert_eq!(window_title(None), "LightStrike");
+        assert_eq!(window_title(Some("")), "LightStrike");
+        assert_eq!(window_title(Some("Wedding")), "LightStrike \u{2014} Wedding");
         assert_eq!(display_version(), env!("CARGO_PKG_VERSION"));
     }
 }
