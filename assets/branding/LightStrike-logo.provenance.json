@@ -2,11 +2,11 @@
   "app": "LightStrike",
   "created_utc": "2026-10-23",
   "source": "Original SVG artwork created for this application at the user's request.",
-  "method": "Original manually authored SVG paths/polygons; geometry-only, two solid colors; no gradients, shadows, text, animal, embedded bitmap, stock artwork, or external references.",
+  "method": "Approved v2 Instant-Recognition PWDS Strike 512x512 transparent-corner PNG and 7-size Windows ICO; paired SVG vector retained.",
   "description": "Six clean angular aperture blades around a transparent light opening; no three-arm OBS motif.",
   "renderer": "Inkscape 1.4 (e7c3feb100, 2024-10-09), native SVG export at 1024 x 1024 pixels, transparent background opacity 0; no raster image editing.",
   "license": "MIT OR Apache-2.0",
-  "scope": "Product artwork in the README. Existing publisher marks, screenshots, runtime artwork, and packaged icons remain unchanged.",
+  "scope": "README product mark, runtime window/taskbar/Dock icons, and platform packaging icon exports. PWDS publisher mark unchanged.",
   "assets": {
     "svg": {
       "path": "assets/branding/LightStrike-logo.svg",
@@ -15,14 +15,30 @@
     },
     "png": {
       "path": "assets/branding/LightStrike-logo.png",
-      "sha256": "179096108994a647295a0a75c7fd5d0e431a991f7f85de5d368e845ac3aba327",
-      "git_blob_sha": "82484b1f3f43e58e18154e1668f2642369665a46",
+      "sha256": "772e93e54d40d2b07a4ceda7ccf3a85a9851127f7c17ed76723048c85c8200bf",
+      "git_blob_sha": "80bf383dde61ed0a9490b70219d4ece5a1b9966b",
       "dimensions": [
-        1024,
-        1024
+        512,
+        512
       ],
       "mode": "RGBA",
-      "decoded_rgba_sha256": "fc69a0a0a0ce3277d88213ae15aa2fb15aebb8225c0d799a0ef030bb63f73cca"
+      "decoded_rgba_sha256": "c8744a613c905e33d5178b25da36606b85da813e58adee825be744eae3438257"
+    },
+    "ico": {
+      "path": "assets/branding/platform/LightStrike.ico",
+      "sha256": "f0206637d27d3f055d673f7b474a7ccebd37e80dddf5ff03afa18125c53faf9a",
+      "git_blob_sha": "ecf3f023eb42c988e3e42d589c9fc76dbb915880",
+      "bytes": 184633,
+      "sizes": [
+        16,
+        24,
+        32,
+        48,
+        64,
+        128,
+        256
+      ]
     }
-  }
+  },
+  "updated_utc": "2026-12-26"
 }

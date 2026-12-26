@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/branding/LightStrike-logo.svg" alt="LightStrike product logo" width="128" height="128">
+  <img src="assets/branding/LightStrike-logo.png" alt="LightStrike product logo" width="128" height="128">
 </p>
 
 <p align="center">

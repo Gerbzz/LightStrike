@@ -16,10 +16,8 @@
   ],
   "ico_sizes": [
     16,
-    20,
     24,
     32,
-    40,
     48,
     64,
     128,
@@ -52,21 +50,15 @@
     "apps/lightcraft/build.rs": [
       "assets/branding/platform/LightStrike.ico"
     ],
+    "apps/lightcraft/src/build_channel.rs": [
+      "assets/branding/platform/LightStrike.ico"
+    ],
     "apps/lightcraft/src/main.rs": [
       "assets/branding/platform/LightStrike-512.png",
-      "assets/branding/platform/hicolor"
+      "assets/branding/platform/LightStrike-256.png"
     ],
-    "packaging/freebsd/package.sh": [
-      "assets/branding/platform/hicolor"
-    ],
-    "packaging/macos/package.sh": [
-      "assets/branding/platform/LightStrike.icns"
-    ],
-    "packaging/linux/package.sh": [
-      "assets/branding/platform/hicolor"
-    ],
-    "packaging/linux/flatpak/ai.storyteller.lightcraft.yml": [
-      "assets/branding/platform/hicolor"
+    "crates/ui-egui/src/lib.rs": [
+      "assets/branding/platform/LightStrike-128.png"
     ],
     "xtask/src/web.rs": [
       "\"LightStrike-logo.svg\""
@@ -74,5 +66,9 @@
     "packaging/windows/package.ps1": [
       "assets\\branding\\platform\\LightStrike.ico"
     ]
-  }
+  },
+  "raster_source": "assets/branding/LightStrike-logo.png",
+  "approved_raster_sha256": "772e93e54d40d2b07a4ceda7ccf3a85a9851127f7c17ed76723048c85c8200bf",
+  "ico_source": "assets/branding/platform/LightStrike.ico",
+  "approved_ico_sha256": "f0206637d27d3f055d673f7b474a7ccebd37e80dddf5ff03afa18125c53faf9a"
 }

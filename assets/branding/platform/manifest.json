@@ -1,83 +1,86 @@
 {
   "source": "assets/branding/LightStrike-logo.svg",
   "approved_sha256": "0e3eefcd127e15ae429fcfff4106dd815bce31c56bc6fbb25897f3e151857156",
-  "transform": "Full original SVG page; unchanged proportions, centering and padding",
+  "raster_source": "assets/branding/LightStrike-logo.png",
+  "approved_raster_sha256": "772e93e54d40d2b07a4ceda7ccf3a85a9851127f7c17ed76723048c85c8200bf",
+  "approved_ico_sha256": "f0206637d27d3f055d673f7b474a7ccebd37e80dddf5ff03afa18125c53faf9a",
+  "transform": "Approved v2 Instant-Recognition PWDS Strike 512x512 master PNG + 7-size Windows ICO; unchanged proportions, centering and padding",
   "native_acceptance": "unknown",
   "files": {
     "assets/branding/platform/LightStrike-16.png": {
-      "sha256": "2673c6abdf7ff7380e0afa813e2ed4a686e803164c05a17f6c36b91402affffb",
+      "sha256": "deb6515d330f41b8f95ed95c4c94097ee2699f6d4e4b3e1b33d99f3714837bc2",
       "kind": 16
     },
     "assets/branding/platform/LightStrike-24.png": {
-      "sha256": "0e4aa7b9b2e5255e4e2cb19c2474b479570a3399a985c012503c054792614790",
+      "sha256": "2fefcb6d2b93c4942b5d31dda7b06edc82e75ff1c21bbd373998d09023ec7931",
       "kind": 24
     },
     "assets/branding/platform/LightStrike-32.png": {
-      "sha256": "d5f9030185aafb79764f452da17ee0ac6cb2cf257ff3b4e7fc88d2c1bf52fd64",
+      "sha256": "94d822e496aa60b38cd0463d2c50742128697944117ca04dfb08eb4fef84f532",
       "kind": 32
     },
     "assets/branding/platform/LightStrike-48.png": {
-      "sha256": "17719c06e93dcb2a45fa9b683bb9fd6dadac9dad36d96cd4432314637c7b7334",
+      "sha256": "fb1c9b2dde1dec8cddfba6d57a7acb5ca19599c06448323d605477e432efa287",
       "kind": 48
     },
     "assets/branding/platform/LightStrike-64.png": {
-      "sha256": "e49aa367f9cdba9192325c7414912109f5d3b94c84d3b98432e9520c6d860ff8",
+      "sha256": "09ed3d605ce77ed0d5b00fb01cfbee2247e0efb287e6cd65e533632d714f1d3f",
       "kind": 64
     },
     "assets/branding/platform/LightStrike-128.png": {
-      "sha256": "7f9e80a0a0a7d1bf688f89f542b12ac19384ef0f22adec1a5491a83f3beeda17",
+      "sha256": "7bf52b5b3525ccf1348701e4d70d5600e3b74aff8ed7734b7ca0e8279031c2d4",
       "kind": 128
     },
     "assets/branding/platform/LightStrike-256.png": {
-      "sha256": "2da929b1c1763f73b8e558d73255a8c70052534c168abb68f57cfeb462d5efcf",
+      "sha256": "0154a73e082d951ae06fab5753d15305eeb680f8e119ec1e0cd7fa977bc5db86",
       "kind": 256
     },
     "assets/branding/platform/LightStrike-512.png": {
-      "sha256": "fac791b7a02912b1070727635c7daf62d1441f7d6395993cc9770b3c2ece9005",
+      "sha256": "772e93e54d40d2b07a4ceda7ccf3a85a9851127f7c17ed76723048c85c8200bf",
       "kind": 512
     },
     "assets/branding/platform/LightStrike-1024.png": {
-      "sha256": "ece24612fd865195375ac9182ca4f432efd76a9f5627d6f5df321261833074de",
+      "sha256": "1ca729c753caf4829181f27ec694e7b8fe08f2afc09d8e4045974e097d217d61",
       "kind": 1024
     },
     "assets/branding/platform/LightStrike.ico": {
-      "sha256": "21cd0c6778da4599b0098dea42ac6ea446453ac6954ad99870a63227e0429c13",
+      "sha256": "f0206637d27d3f055d673f7b474a7ccebd37e80dddf5ff03afa18125c53faf9a",
       "kind": "ico"
     },
     "assets/branding/platform/LightStrike.icns": {
-      "sha256": "e462092c3d56defb4f7ab2d0d673fe642a06bec9ab6755afed1f53c8c210ac45",
+      "sha256": "ffba88e6b4399110b672af9011859a0a628c1e713b5a5cd51605c142f211ebb3",
       "kind": "icns"
     },
     "assets/branding/platform/hicolor/16x16/apps/ai.storyteller.lightcraft.png": {
-      "sha256": "2673c6abdf7ff7380e0afa813e2ed4a686e803164c05a17f6c36b91402affffb",
+      "sha256": "deb6515d330f41b8f95ed95c4c94097ee2699f6d4e4b3e1b33d99f3714837bc2",
       "kind": 16
     },
     "assets/branding/platform/hicolor/24x24/apps/ai.storyteller.lightcraft.png": {
-      "sha256": "0e4aa7b9b2e5255e4e2cb19c2474b479570a3399a985c012503c054792614790",
+      "sha256": "2fefcb6d2b93c4942b5d31dda7b06edc82e75ff1c21bbd373998d09023ec7931",
       "kind": 24
     },
     "assets/branding/platform/hicolor/32x32/apps/ai.storyteller.lightcraft.png": {
-      "sha256": "d5f9030185aafb79764f452da17ee0ac6cb2cf257ff3b4e7fc88d2c1bf52fd64",
+      "sha256": "94d822e496aa60b38cd0463d2c50742128697944117ca04dfb08eb4fef84f532",
       "kind": 32
     },
     "assets/branding/platform/hicolor/48x48/apps/ai.storyteller.lightcraft.png": {
-      "sha256": "17719c06e93dcb2a45fa9b683bb9fd6dadac9dad36d96cd4432314637c7b7334",
+      "sha256": "fb1c9b2dde1dec8cddfba6d57a7acb5ca19599c06448323d605477e432efa287",
       "kind": 48
     },
     "assets/branding/platform/hicolor/64x64/apps/ai.storyteller.lightcraft.png": {
-      "sha256": "e49aa367f9cdba9192325c7414912109f5d3b94c84d3b98432e9520c6d860ff8",
+      "sha256": "09ed3d605ce77ed0d5b00fb01cfbee2247e0efb287e6cd65e533632d714f1d3f",
       "kind": 64
     },
     "assets/branding/platform/hicolor/128x128/apps/ai.storyteller.lightcraft.png": {
-      "sha256": "7f9e80a0a0a7d1bf688f89f542b12ac19384ef0f22adec1a5491a83f3beeda17",
+      "sha256": "7bf52b5b3525ccf1348701e4d70d5600e3b74aff8ed7734b7ca0e8279031c2d4",
       "kind": 128
     },
     "assets/branding/platform/hicolor/256x256/apps/ai.storyteller.lightcraft.png": {
-      "sha256": "2da929b1c1763f73b8e558d73255a8c70052534c168abb68f57cfeb462d5efcf",
+      "sha256": "0154a73e082d951ae06fab5753d15305eeb680f8e119ec1e0cd7fa977bc5db86",
       "kind": 256
     },
     "assets/branding/platform/hicolor/512x512/apps/ai.storyteller.lightcraft.png": {
-      "sha256": "fac791b7a02912b1070727635c7daf62d1441f7d6395993cc9770b3c2ece9005",
+      "sha256": "772e93e54d40d2b07a4ceda7ccf3a85a9851127f7c17ed76723048c85c8200bf",
       "kind": 512
     },
     "assets/branding/platform/hicolor/scalable/apps/ai.storyteller.lightcraft.svg": {
