@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="154" viewBox="0 0 960 154" role="img" aria-labelledby="title desc">
+  <title id="title">Three pillars of LightStrike</title>
+  <desc id="desc">Organize local photo libraries, develop RAW images non-destructively, and export with color accuracy.</desc>
+  <defs>
+    <linearGradient id="base" x2="1" y2=".35">
+      <stop stop-color="#0f1422"/>
+      <stop offset=".55" stop-color="#0e131e"/>
+      <stop offset="1" stop-color="#0c1220"/>
+    </linearGradient>
+    <radialGradient id="cobalt">
+      <stop stop-color="#3b82f6" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#3b82f6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sky">
+      <stop stop-color="#60a5fa" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#60a5fa" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="edge"><rect x="1" y="1" width="958" height="152" rx="22"/></clipPath>
+  </defs>
+  <g clip-path="url(#edge)">
+    <path fill="url(#base)" d="M0 0h960v154H0z"/>
+    <ellipse fill="url(#cobalt)" cx="153" cy="45" rx="183" ry="110"/>
+    <ellipse fill="url(#sky)" cx="487" cy="39" rx="180" ry="119"/>
+    <ellipse fill="url(#cobalt)" cx="800" cy="42" rx="150" ry="109"/>
+    <path fill="none" stroke="#fff" stroke-opacity=".17" d="M320 39v76m320-76v76"/>
+    <g fill="none" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Organize: 2x2 library grid -->
+      <g stroke="#60a5fa">
+        <rect x="132" y="28" width="22" height="20" rx="4"/>
+        <rect x="166" y="28" width="22" height="20" rx="4"/>
+        <rect x="132" y="56" width="22" height="20" rx="4"/>
+        <rect x="166" y="56" width="22" height="20" rx="4"/>
+      </g>
+      <!-- Develop: 3 horizontal tone sliders -->
+      <g stroke="#93c5fd">
+        <path d="M446 36h68M446 54h68M446 72h68"/>
+        <circle cx="468" cy="36" r="6" fill="#0e131e"/>
+        <circle cx="496" cy="54" r="6" fill="#0e131e"/>
+        <circle cx="476" cy="72" r="6" fill="#0e131e"/>
+      </g>
+      <!-- Export: framed tray + upward arrow -->
+      <g stroke="#60a5fa">
+        <path d="M770 54v16a8 8 0 0 0 8 8h44a8 8 0 0 0 8-8V54"/>
+        <path d="M800 62V28"/>
+        <path d="M787 40l13-13 13 13"/>
+      </g>
+    </g>
+    <g text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="600" fill="#f4f7ff">
+      <text x="160" y="122">Organize</text>
+      <text x="480" y="122">Develop</text>
+      <text x="800" y="122">Export</text>
+    </g>
+  </g>
+  <rect x="1" y="1" width="958" height="152" rx="22" stroke="#364158" stroke-width="2" fill="none"/>
+</svg>
