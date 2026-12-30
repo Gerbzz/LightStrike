@@ -422,7 +422,7 @@ fn prepare_launch(argv: Vec<std::ffi::OsString>) -> Option<Vec<String>> {
     // A bare nightly version query needs no profile directory or home environment.
     if nightly_build && matches!(argv.as_slice(), [arg] if arg == "--version" || arg == "-V") {
         use std::io::Write as _;
-        let _ = writeln!(std::io::stdout(), "LightCraft {}", build_flavor::version(build_flavor::COMPILED, env!("LIGHTCRAFT_BUILT_VERSION")));
+        let _ = writeln!(std::io::stdout(), "LightStrike {}", build_flavor::version(build_flavor::COMPILED, env!("LIGHTCRAFT_BUILT_VERSION")));
         return None;
     }
     let early = launch_profile::prepare(build_flavor::COMPILED, argv).unwrap_or_else(|error| {
@@ -432,9 +432,9 @@ fn prepare_launch(argv: Vec<std::ffi::OsString>) -> Option<Vec<String>> {
     if early.is_version_query() {
         use std::io::Write as _;
         if nightly_build {
-            let _ = writeln!(std::io::stdout(), "LightCraft {}", build_flavor::version(build_flavor::COMPILED, env!("LIGHTCRAFT_BUILT_VERSION")));
+            let _ = writeln!(std::io::stdout(), "LightStrike {}", build_flavor::version(build_flavor::COMPILED, env!("LIGHTCRAFT_BUILT_VERSION")));
         } else {
-            let _ = writeln!(std::io::stdout(), "lightcraft {}", env!("CARGO_PKG_VERSION"));
+            let _ = writeln!(std::io::stdout(), "LightStrike {}", env!("CARGO_PKG_VERSION"));
         }
         return None;
     }

@@ -679,7 +679,12 @@ pub fn run_ui_command(app: &mut LightcraftApp, id: &str, p: &Value) -> Option<Re
         ui_commands_11,
         ui_commands_12,
     ];
-    PARTS.iter().find_map(|part| part(app, &ctx, id, p))
+    let before_nav = (app.ui.view, app.ui.person_page.clone());
+    let out = PARTS.iter().find_map(|part| part(app, &ctx, id, p));
+    if id != "view.back" && id != "view.forward" && (app.ui.view != before_nav.0 || app.ui.person_page != before_nav.1) {
+        app.ui.nav_forward.clear();
+    }
+    out
 }
 
 /// Part 1 of 12 of the UI commands; `None` means the id is not one of this part's.

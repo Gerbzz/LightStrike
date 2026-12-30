@@ -259,7 +259,8 @@ fn responsive_multiview_and_resolved_controls_smoke() {
             assert_eq!(h.app.ui.view, expected, "{w}x{height} {cmd}");
         }
 
-        // 2. Real Back -> Forward history wiring (topbar `icon:back` and `icon:forward`)
+        // 2. Real Back -> Forward history wiring (topbar `icon:back` and `icon:forward`),
+        //    plus clearing stale forward history when navigating directly to a new view.
         exec(&mut h, "view.photoGrid", json!({}));
         exec(&mut h, "view.detail", json!({}));
         assert_eq!(h.app.ui.view, ViewMode::Detail);
@@ -268,6 +269,11 @@ fn responsive_multiview_and_resolved_controls_smoke() {
         assert!(!h.app.ui.nav_forward.is_empty(), "forward history populated after view.back");
         ask(&mut h, "ui.clickWidget", json!({"id": "icon:forward"}));
         assert_eq!(h.app.ui.view, ViewMode::Detail, "clicking icon:forward returned to Detail");
+        exec(&mut h, "view.back", json!({}));
+        assert!(!h.app.ui.nav_forward.is_empty());
+        exec(&mut h, "view.map", json!({}));
+        assert!(h.app.ui.nav_forward.is_empty(), "direct view navigation clears stale forward history");
+        exec(&mut h, "view.detail", json!({}));
 
         // 3. Right rail `More` (`icon:more`) opens overflow menu rather than Dialog::About
         assert!(h.app.ui.dialog.is_none());

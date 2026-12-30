@@ -74,3 +74,73 @@ fn the_same_toast_shown_again_is_read_out_again() {
     let again = live(&h, "Nothing to paint").expect("the toast is still read out");
     assert_ne!(again, first, "the same text shown again is a new node, so screen readers announce it again");
 }
+
+#[test]
+fn hud_toast_close_button_has_high_contrast_in_every_theme() {
+    use crate::button::contrast;
+    use crate::state::{AppearanceMode, DarkTheme, LightTheme};
+    use crate::theme::ThemeKind;
+
+    for kind in ThemeKind::ALL {
+        let mut app = LightcraftApp::new(lightcraft_engine::Session::with_demo(), Services { png: None, ..Default::default() });
+        match kind {
+            ThemeKind::Charcoal => {
+                app.ui.settings.appearance_mode = AppearanceMode::Dark;
+                app.ui.settings.dark_theme = DarkTheme::Charcoal;
+            }
+            ThemeKind::Midnight => {
+                app.ui.settings.appearance_mode = AppearanceMode::Dark;
+                app.ui.settings.dark_theme = DarkTheme::Midnight;
+            }
+            ThemeKind::Silver => {
+                app.ui.settings.appearance_mode = AppearanceMode::Light;
+                app.ui.settings.light_theme = LightTheme::Silver;
+            }
+            ThemeKind::Paper => {
+                app.ui.settings.appearance_mode = AppearanceMode::Light;
+                app.ui.settings.light_theme = LightTheme::Paper;
+            }
+        }
+        let mut h = Headless::new(app, [1200.0, 800.0], 1.0);
+        let r = h.request("ui.set", json!({"view": "detail"}), T);
+        assert_eq!(r["ok"], true, "{r}");
+        h.settle(T);
+        let ctx = h.view.ctx.clone();
+        h.app.toast(&ctx, "Masking On");
+        h.step();
+        h.step();
+
+        let close_rect = h.app.widgets.iter().find(|(id, _)| id == "toast:close").map(|(_, rect)| *rect).expect("toast:close widget registered");
+        let img = h.paint();
+        let w = img.size[0];
+        let h_px = img.size[1];
+        let x0 = (close_rect.left().floor().max(0.0) as usize).min(w - 1);
+        let y0 = (close_rect.top().floor().max(0.0) as usize).min(h_px - 1);
+        let x1 = (close_rect.right().ceil().max(0.0) as usize).min(w);
+        let y1 = (close_rect.bottom().ceil().max(0.0) as usize).min(h_px);
+
+        let mut darkest = egui::Color32::WHITE;
+        let mut brightest = egui::Color32::BLACK;
+        let mut min_luma = f32::INFINITY;
+        let mut max_luma = f32::NEG_INFINITY;
+        for y in y0..y1 {
+            for x in x0..x1 {
+                let c = img.pixels[y * w + x];
+                let luma = 0.2126 * f32::from(c.r()) + 0.7152 * f32::from(c.g()) + 0.0722 * f32::from(c.b());
+                if luma < min_luma {
+                    min_luma = luma;
+                    darkest = c;
+                }
+                if luma > max_luma {
+                    max_luma = luma;
+                    brightest = c;
+                }
+            }
+        }
+        let ratio = contrast(brightest, darkest);
+        assert!(
+            ratio >= 4.5 && max_luma >= 180.0,
+            "{kind:?}: HUD toast close × must be clearly legible on dark scrim (got ratio={ratio:.2}, darkest={darkest:?}, brightest={brightest:?})"
+        );
+    }
+}

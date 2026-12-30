@@ -183,7 +183,7 @@ pub fn toast(app: &mut LightcraftApp, ctx: &egui::Context) {
         toast_paint(&ctx.layer_painter(toast_layer()), &galley, rect, background, foreground);
     }
     toast_live_region(ctx, ends, text, rect);
-    if !under && toast_dismissed(ctx, rect) {
+    if !under && toast_dismissed(ctx, rect, foreground) {
         app.ui.toast = None;
         app.ui.kept_wb_toast = None;
         app.ui.metadata_failed_toast = None;
@@ -238,10 +238,24 @@ fn toast_live_region(ctx: &egui::Context, ends: [u64; 3], text: String, rect: Re
     });
 }
 
+/// High-contrast `×` glyph for the HUD toast close button, painted with the toast's own
+/// WCAG-verified foreground ink so dark themes with dark `text.on_strong` (e.g. black ink on bright
+/// primary buttons) never paint a black-on-black close icon over the dark toast scrim.
+#[derive(craft::ui::contract::MemoProps)]
+struct ToastCloseGlyph {
+    ink: egui::Color32,
+}
+
+impl craft::ui::primitives::Glyph for ToastCloseGlyph {
+    fn paint(&self, painter: &egui::Painter, _: &craft::ui::style::UiTokens, rect: Rect, _: egui::Color32, _: bool) {
+        crate::icons::paint(painter, Rect::from_center_size(rect.center(), vec2(12.0, 12.0)), crate::icons::Icon::Close, self.ink);
+    }
+}
+
 /// The toast's input, on its own layer: whether this pass dismissed it. The surface senses clicks but
 /// is not focusable (`Sense::CLICK`), so it adds no Tab stop and no unnamed accessibility node, yet
 /// takes the press from everything on lower layers. The ✕ is a named focus stop.
-fn toast_dismissed(ctx: &egui::Context, rect: Rect) -> bool {
+fn toast_dismissed(ctx: &egui::Context, rect: Rect, ink: egui::Color32) -> bool {
     if craft::ui::runtime::measure::active(ctx) {
         return false;
     }
@@ -252,8 +266,9 @@ fn toast_dismissed(ctx: &egui::Context, rect: Rect) -> bool {
         pos2(rect.right() - TOAST_PAD_X / 2.0 - TOAST_CLOSE / 2.0, rect.top() + TOAST_MIN_HEIGHT / 2.0),
         vec2(TOAST_CLOSE, TOAST_CLOSE),
     );
-    let shown = IconButton::new(IconSpec::svg(craft::behavior::IconId::new("close")))
-        // a scrim and a strong glyph: the ✕ reads on the dark toast in every theme
+    let glyph = ToastCloseGlyph { ink };
+    let shown = IconButton::new(IconSpec::glyph(&glyph))
+        // a scrim and an explicit high-contrast glyph: the ✕ reads clearly on the toast in every theme
         .variant(IconButton::OVER_PICTURE)
         .label(crate::i18n::tr("Close"))
         .tooltip(crate::i18n::tr("Close"))
