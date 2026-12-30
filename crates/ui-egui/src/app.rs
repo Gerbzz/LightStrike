@@ -989,7 +989,7 @@ impl LightcraftApp {
                 let t = self.tick_now();
                 self.ui.toast = Some((
                     crate::i18n::tr_format!(
-                        "{n} change{} saved in memory but not written to disk: {e} — LightCraft will retry",
+                        "{n} change{} saved in memory but not written to disk: {e} — LightStrike will retry",
                         if n == 1 { "" } else { "s" },
                         n = n,
                         e = e
@@ -1464,9 +1464,9 @@ impl LightcraftApp {
         }
     }
 
-    /// Show a short branded introduction on native launch, without delaying headless work.
+    /// Show a brief branded introduction on native launch without stalling power users.
     pub fn begin_startup_brand(&mut self) {
-        self.begin_startup_brand_for(std::time::Duration::from_millis(1200));
+        self.begin_startup_brand_for(std::time::Duration::from_millis(180));
     }
 
     /// Let a snapshot host hold the same screen long enough to capture it.
@@ -1485,9 +1485,16 @@ impl LightcraftApp {
             return;
         }
         if self.startup_brand_until.is_some_and(|until| crate::now_ms() < until) {
-            crate::brand::startup(ui);
-            ctx.request_repaint_after(std::time::Duration::from_millis(33));
-            return;
+            let skip = ctx.input(|i| i.pointer.any_pressed() || i.events.iter().any(|e| matches!(e, egui::Event::Key { pressed: true, .. })));
+            if skip {
+                self.startup_brand_until = None;
+            } else {
+                self.sync_theme(&ctx);
+                crate::brand::startup(ui);
+                ctx.request_repaint_after(std::time::Duration::from_millis(33));
+                self.capture_ui_completion(&ctx);
+                return;
+            }
         }
         let escape = std::mem::take(&mut self.text_save_escape) || ctx.input(|i| i.key_pressed(egui::Key::Escape));
         self.sync_theme(&ctx);

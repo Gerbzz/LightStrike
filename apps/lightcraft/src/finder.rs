@@ -163,7 +163,7 @@ impl Finder {
         if let Some(found) = result {
             self.accept(found, notices);
         } else {
-            let reason = lightcraft_ui_egui::i18n::tr("LightCraft could not check these files. Try opening them again.");
+            let reason = lightcraft_ui_egui::i18n::tr("LightStrike could not check these files. Try opening them again.");
             notices.push(Notice::new(notices::NOT_IMPORTED, format!("{reason}\n{}", paths.join("\n"))));
         }
     }

@@ -633,7 +633,7 @@ impl<'a> Tree<'a> {
             // only where the row can be seen: one scrolled out of the list keeps its rect, under the
             // mini-map or the Albums section
             if self.carrying && ui.input(|i| i.pointer.latest_pos()).is_some_and(|p| resp.rect.contains(p) && ui.clip_rect().contains(p)) {
-                ui.painter().rect_stroke(resp.rect.expand(1.0), 3.0, Stroke::new(1.5, self.t.accent), egui::StrokeKind::Outside);
+                ui.painter().rect_stroke(resp.rect.expand(1.0), 3.0, Stroke::new(1.5, self.t.focus), egui::StrokeKind::Outside);
                 crate::panels::grid::drag_hint(ui.ctx(), crate::i18n::tr_format!("Place at “{name}”", name = l.name));
                 if ui.input(|i| i.pointer.primary_released()) {
                     *ask = Some(Ask::Location(l.id, "dropPhotos", Value::Null));
@@ -649,13 +649,18 @@ impl<'a> Tree<'a> {
                     ("delete", "Delete…"),
                 ] {
                     let b = if key == "private" {
+                        use craft::ui::contract::{Bind, Props as _, Show as _};
+                        let real = !ui.is_sizing_pass() && !craft::ui::runtime::measure::active(ui.ctx());
                         let mut on = l.private;
-                        let r = ui.checkbox(&mut on, crate::i18n::tr(label));
-                        if r.clicked() {
+                        let r = craft::ui::choice::Checkbox::new(Bind::bound(&mut on))
+                            .id_salt(("mapLocPrivate", l.id))
+                            .label(crate::i18n::tr(label).to_owned())
+                            .show(ui);
+                        if real && on != l.private {
                             *ask = Some(Ask::Location(l.id, "private", json!(on)));
                             ui.close();
                         }
-                        r
+                        r.response
                     } else {
                         let r = ui.button(crate::i18n::tr(label));
                         if r.clicked() {

@@ -89,7 +89,7 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui) {
     let (pointer, released) = ui.input(|i| (i.pointer.latest_pos(), i.pointer.any_released()));
     let over_title = shown_under(ui, title, pointer);
     if dragging.is_some() && over_title {
-        ui.painter().rect_stroke(title.shrink2(vec2(16.0, 6.0)), 4.0, Stroke::new(1.5, t.accent), StrokeKind::Inside);
+        ui.painter().rect_stroke(title.shrink2(vec2(16.0, 6.0)), 4.0, Stroke::new(1.5, t.focus), StrokeKind::Inside);
     }
     // (it folds the list shut; while a keyword is dragged it says where the drop goes)
     let heading = if dragging.is_some() { crate::i18n::tr("Drop here for the top level") } else { crate::i18n::tr("Keyword List") };
@@ -604,7 +604,7 @@ fn drop_target(app: &mut LightcraftApp, ui: &mut egui::Ui, rect: Rect, path: &st
     }
     let t = Tokens::get(ui.ctx());
     let outline = |ui: &egui::Ui| {
-        ui.painter().rect_stroke(rect.shrink2(vec2(16.0, 1.0)), 4.0, Stroke::new(1.5, t.accent), StrokeKind::Inside);
+        ui.painter().rect_stroke(rect.shrink2(vec2(16.0, 1.0)), 4.0, Stroke::new(1.5, t.focus), StrokeKind::Inside);
     };
     if let Some(k) = app.ui.dragging_keyword.clone() {
         if lightcraft_catalog::keywords::is_under(path, &k) {

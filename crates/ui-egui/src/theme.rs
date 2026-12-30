@@ -256,95 +256,97 @@ impl ThemeKind {
 impl Default for Tokens {
     fn default() -> Self {
         Tokens {
-            chrome: Color32::from_rgb(0x1d, 0x1d, 0x1d),
+            // Spotify pure neutral matte charcoal (R == G == B) + PWDS Strike Orange (#F97316)
+            chrome: Color32::from_rgb(0x18, 0x18, 0x18),
             canvas: Color32::from_rgb(0x12, 0x12, 0x12),
-            grid_bg: Color32::from_rgb(0x0f, 0x0f, 0x0f),
-            cell: Color32::from_rgb(0x1c, 0x1c, 0x1c),
-            cell_selected: Color32::from_rgb(0x2d, 0x2d, 0x2d),
-            skeleton: Color32::from_rgb(0x25, 0x25, 0x25),
+            grid_bg: Color32::from_rgb(0x00, 0x00, 0x00),
+            cell: Color32::from_rgb(0x18, 0x18, 0x18),
+            cell_selected: Color32::from_rgb(0x28, 0x28, 0x28),
+            skeleton: Color32::from_rgb(0x24, 0x24, 0x24),
             ring_active: Color32::from_rgb(0xff, 0xff, 0xff),
             ring_inner: Color32::from_rgb(0x00, 0x00, 0x00),
-            ring_selected: Color32::from_rgb(0xc0, 0xc0, 0xc0),
-            divider: Color32::from_rgb(0x2c, 0x2c, 0x2c),
-            inset: Color32::from_rgb(0x26, 0x26, 0x26),
-            scope_plot: Color32::from_rgb(0x10, 0x12, 0x17),
-            scope_grid: Color32::from_rgb(0x7a, 0x7e, 0x88),
+            ring_selected: Color32::from_rgb(0xb3, 0xb3, 0xb3),
+            divider: Color32::from_rgb(0x2a, 0x2a, 0x2a),
+            inset: Color32::from_rgb(0x24, 0x24, 0x24),
+            scope_plot: Color32::from_rgb(0x12, 0x12, 0x12),
+            scope_grid: Color32::from_rgb(0x78, 0x78, 0x78),
             scope_red: Color32::from_rgb(255, 70, 56),
             scope_green: Color32::from_rgb(52, 224, 84),
             scope_blue: Color32::from_rgb(60, 96, 255),
-            field: Color32::from_rgb(0x16, 0x16, 0x16),
-            field_border: Color32::from_rgb(0x3c, 0x3c, 0x3c),
-            button: Color32::from_rgb(0x2f, 0x2f, 0x2f),
-            button_border: Color32::from_rgb(0x4c, 0x4c, 0x4c),
-            hover: Color32::from_rgb(0x3a, 0x3a, 0x3a),
-            pressed: Color32::from_rgb(0x48, 0x48, 0x48),
-            tool_active: Color32::from_rgb(0x13, 0x36, 0x60),
-            text: Color32::from_rgb(0xe2, 0xe2, 0xe2),
-            text_label: Color32::from_rgb(0xbc, 0xbc, 0xbc),
-            text_dim: Color32::from_rgb(0xa6, 0xa6, 0xa6),
-            text_disabled: Color32::from_rgb(0x5c, 0x5c, 0x5c),
+            field: Color32::from_rgb(0x12, 0x12, 0x12),
+            field_border: Color32::from_rgb(0x33, 0x33, 0x33),
+            button: Color32::from_rgb(0x24, 0x24, 0x24),
+            button_border: Color32::from_rgb(0x3d, 0x3d, 0x3d),
+            hover: Color32::from_rgb(0x2e, 0x2e, 0x2e),
+            pressed: Color32::from_rgb(0x3e, 0x3e, 0x3e),
+            // Subtle PWDS Strike Orange selection fill (~rgba(249, 115, 22, 0.16) over #181818)
+            tool_active: Color32::from_rgb(0x3c, 0x27, 0x18),
+            text: Color32::from_rgb(0xff, 0xff, 0xff),
+            text_label: Color32::from_rgb(0xb3, 0xb3, 0xb3),
+            text_dim: Color32::from_rgb(0xa0, 0xa0, 0xa0),
+            text_disabled: Color32::from_rgb(0x72, 0x72, 0x72),
             icon: Color32::from_rgb(0x9a, 0x9a, 0x9a),
-            track: Color32::from_rgb(0x5a, 0x5a, 0x5a),
-            thumb: Color32::from_rgb(0xa0, 0xa0, 0xa0),
-            thumb_hover: Color32::from_rgb(0xe0, 0xe0, 0xe0),
-            accent: Color32::from_rgb(0x01, 0x65, 0xdd),
-            focus: Color32::from_rgb(0x5a, 0x9b, 0xff),
+            track: Color32::from_rgb(0x52, 0x52, 0x52),
+            thumb: Color32::from_rgb(0xb3, 0xb3, 0xb3),
+            thumb_hover: Color32::from_rgb(0xff, 0xff, 0xff),
+            accent: Color32::from_rgb(0xf9, 0x73, 0x16),
+            focus: Color32::from_rgb(0xfb, 0x92, 0x3c),
             star: Color32::from_rgb(0xd8, 0xd8, 0xd8),
-            pick: Color32::from_rgb(0xf0, 0xf0, 0xf0),
+            pick: Color32::from_rgb(0xff, 0xff, 0xff),
             reject: Color32::from_rgb(0xe0, 0x4a, 0x4a),
-            caution: Color32::from_rgb(0xe3, 0xa8, 0x3c),
-            error: Color32::from_rgb(0xe8, 0x65, 0x5a),
+            caution: Color32::from_rgb(0xf5, 0x9e, 0x0b),
+            error: Color32::from_rgb(0xef, 0x6c, 0x61),
             mask_overlay: Color32::from_rgba_unmultiplied(0xe0, 0x20, 0x30, 110),
-            map_pin: Color32::from_rgb(255, 115, 0),
-            map_pin_selected: Color32::from_rgb(255, 204, 0),
-            map_badge: Color32::from_rgb(240, 100, 20),
+            map_pin: Color32::from_rgb(0xf9, 0x73, 0x16),
+            map_pin_selected: Color32::from_rgb(0xfb, 0xbf, 0x24),
+            map_badge: Color32::from_rgb(0xea, 0x58, 0x0c),
             map_edge: Color32::from_black_alpha(170),
             map_edge_hover: Color32::WHITE,
             map_mark_text: Color32::WHITE,
             map_mark_text_on_light: Color32::BLACK,
-            map_selected_bubble: Color32::from_rgb(30, 110, 230),
+            map_selected_bubble: Color32::from_rgb(0xea, 0x58, 0x0c),
             map_credit_text: Color32::from_gray(38),
             map_credit_plate: Color32::from_rgba_premultiplied(205, 205, 205, 205),
             map_location: Color32::from_rgb(255, 204, 0),
             map_location_private: Color32::from_rgb(230, 80, 80),
             map_location_label: Color32::from_gray(20),
-            map_track: Color32::from_rgb(0xff, 0x3d, 0x8b),
-            map_track_casing: Color32::from_rgba_premultiplied(0x10, 0x10, 0x18, 0xb0),
+            map_track: Color32::from_rgb(0xf9, 0x73, 0x16),
+            map_track_casing: Color32::from_rgba_premultiplied(0x12, 0x12, 0x12, 0xb0),
             photo_mark: Color32::WHITE,
             photo_shade: Color32::BLACK,
-            photo_text: Color32::from_rgb(0xe2, 0xe2, 0xe2),
+            photo_text: Color32::from_rgb(0xff, 0xff, 0xff),
             photo_text_dim: Color32::from_gray(190),
-            photo_plate: Color32::from_gray(56),
-            photo_accent: Color32::from_rgb(110, 160, 255),
-            photo_accent_fill: Color32::from_rgb(1, 101, 221),
+            photo_plate: Color32::from_gray(44),
+            photo_accent: Color32::from_rgb(0xfb, 0x92, 0x3c),
+            photo_accent_fill: Color32::from_rgb(0xc2, 0x41, 0x0c),
             photo_guide: Color32::from_rgb(255, 196, 40),
             photo_include: Color32::from_rgb(90, 230, 110),
             photo_exclude: Color32::from_rgb(230, 60, 60),
-            photo_caution: Color32::from_rgb(0xe3, 0xa8, 0x3c),
+            photo_caution: Color32::from_rgb(0xf5, 0x9e, 0x0b),
             photo_reject: Color32::from_rgb(0xe0, 0x4a, 0x4a),
             photo_error: Color32::from_rgb(170, 60, 50),
-            on_accent: Color32::WHITE,
-            plot_line: Color32::from_rgb(0xe1, 0xe1, 0xe1),
+            on_accent: Color32::BLACK,
+            plot_line: Color32::from_rgb(0xe6, 0xe6, 0xe6),
             plot_mark: Color32::from_rgb(0x96, 0x96, 0x96),
             plot_fill: Color32::from_rgb(0x78, 0x78, 0x78),
-            plot_grid: Color32::from_rgb(0x34, 0x34, 0x34),
+            plot_grid: Color32::from_rgb(0x33, 0x33, 0x33),
             plot_red: Color32::from_rgb(0xdd, 0x33, 0x33),
             plot_green: Color32::from_rgb(0x33, 0xbb, 0x55),
             plot_blue: Color32::from_rgb(0x33, 0x77, 0xee),
-            page_guide: Color32::from_rgb(90, 160, 240),
-            page_cell: Color32::from_rgba_unmultiplied(120, 150, 190, 150),
+            page_guide: Color32::from_rgb(0xf9, 0x73, 0x16),
+            page_cell: Color32::from_rgba_unmultiplied(180, 140, 110, 150),
             page_grid: Color32::from_rgba_unmultiplied(120, 120, 120, 70),
             page_photo: Color32::from_gray(52),
             page_empty: Color32::from_gray(200),
             proof_surround: Color32::from_gray(238),
             proof_text: Color32::from_gray(60),
             swatch_border: Color32::from_gray(128),
-            map_blank: Color32::from_rgb(214, 218, 222),
-            map_blank_text: Color32::from_rgb(90, 96, 104),
+            map_blank: Color32::from_rgb(218, 218, 218),
+            map_blank_text: Color32::from_rgb(92, 92, 92),
             hud_good: Color32::from_rgb(110, 190, 110),
             hud_slow: Color32::from_rgb(235, 160, 60),
             hud_late: Color32::from_rgb(230, 80, 70),
-            hud_busy: Color32::from_rgb(90, 150, 240),
+            hud_busy: Color32::from_rgb(0xf9, 0x73, 0x16),
             top_bar_h: 42.0,
             bottom_bar_h: 48.0,
             panel_w: 270.0,
@@ -363,21 +365,22 @@ impl Tokens {
         match kind {
             ThemeKind::Charcoal => base,
             ThemeKind::Midnight => Tokens {
-                chrome: rgb(0x161616),
-                canvas: rgb(0x0a0a0a),
-                grid_bg: rgb(0x080808),
+                // Deeper OLED pure-black Spotify matte neutral + PWDS Strike Orange
+                chrome: rgb(0x121212),
+                canvas: rgb(0x000000),
+                grid_bg: rgb(0x000000),
                 cell: rgb(0x121212),
-                cell_selected: rgb(0x262626),
-                skeleton: rgb(0x1d1d1d),
-                divider: rgb(0x262626),
-                inset: rgb(0x202020),
-                field: rgb(0x0e0e0e),
-                field_border: rgb(0x333333),
-                button: rgb(0x262626),
-                button_border: rgb(0x404040),
-                hover: rgb(0x313131),
-                pressed: rgb(0x404040),
-                tool_active: rgb(0x0f325c),
+                cell_selected: rgb(0x242424),
+                skeleton: rgb(0x1c1c1c),
+                divider: rgb(0x242424),
+                inset: rgb(0x1e1e1e),
+                field: rgb(0x0a0a0a),
+                field_border: rgb(0x2e2e2e),
+                button: rgb(0x1e1e1e),
+                button_border: rgb(0x383838),
+                hover: rgb(0x282828),
+                pressed: rgb(0x383838),
+                tool_active: rgb(0x382212),
                 text_dim: rgb(0x9e9e9e),
                 ..base
             },
@@ -399,17 +402,18 @@ impl Tokens {
                 button_border: rgb(0xb0b0b0),
                 hover: rgb(0xd6d6d6),
                 pressed: rgb(0xbebebe),
-                tool_active: rgb(0xb6c9e1),
+                tool_active: rgb(0xf2d3be),
                 text: rgb(0x1c1c1c),
                 text_label: rgb(0x383838),
                 text_dim: rgb(0x484848),
-                text_disabled: rgb(0xa2a2a2),
+                text_disabled: rgb(0x8a8a8a),
                 icon: rgb(0x555555),
                 track: rgb(0xa8a8a8),
                 thumb: rgb(0x5e5e5e),
                 thumb_hover: rgb(0x262626),
-                accent: rgb(0x0a62d0),
-                focus: rgb(0x0a62d0),
+                accent: rgb(0xb03808),
+                focus: rgb(0xb03808),
+                on_accent: Color32::WHITE,
                 star: rgb(0x3a3a3a),
                 pick: rgb(0x2a2a2a),
                 reject: rgb(0xc83434),
@@ -441,17 +445,18 @@ impl Tokens {
                 button_border: rgb(0xc6c6c6),
                 hover: rgb(0xdcdcdc),
                 pressed: rgb(0xc6c6c6),
-                tool_active: rgb(0xc5d9f1),
+                tool_active: rgb(0xfbe0ce),
                 text: rgb(0x161616),
                 text_label: rgb(0x343434),
                 text_dim: rgb(0x5a5a5a),
-                text_disabled: rgb(0xababab),
+                text_disabled: rgb(0x9a9a9a),
                 icon: rgb(0x585858),
                 track: rgb(0xbdbdbd),
                 thumb: rgb(0x606060),
                 thumb_hover: rgb(0x202020),
-                accent: rgb(0x0a62d0),
-                focus: rgb(0x0a62d0),
+                accent: rgb(0xc2410c),
+                focus: rgb(0xc2410c),
+                on_accent: Color32::WHITE,
                 star: rgb(0x3a3a3a),
                 pick: rgb(0x2a2a2a),
                 reject: rgb(0xc83434),
@@ -810,21 +815,34 @@ fn build_framework_theme(kind: ThemeKind) -> Option<craft::theme::ThemeDef> {
     use craft::theme::{ColorToken as C, ModeSeeds, Rgba, ThemeId, Variants};
     let base = craft::theme::builtins().iter().find(|theme| theme.id.as_str() == craft::theme::SUITE_DEFAULT)?;
     let t = Tokens::for_kind(kind);
+    let dark = kind.is_dark();
     let mut theme = base.clone();
     theme.id = ThemeId::parse(&format!("lightcraft.{}", kind.id())).ok()?;
-    theme.name = format!("LightCraft {}", kind.label());
+    theme.name = format!("LightStrike {}", kind.label());
     theme.apps.clear();
     theme.mode_seeds = ModeSeeds::default();
     theme.seeds.neutral = Rgba::from(t.chrome);
     theme.seeds.accent = Rgba::from(t.accent);
-    theme.variants = if kind.is_dark() { Variants::DarkOnly } else { Variants::LightOnly };
-    let pins = if kind.is_dark() { &mut theme.pins.dark } else { &mut theme.pins.light };
-    // (the suite default's own pins stay for every token not set here: its selection and focus looks among them)
+    theme.seeds.status.info = Rgba::from(t.accent);
+    theme.variants = if dark { Variants::DarkOnly } else { Variants::LightOnly };
+    let (accent_hover, accent_pressed, accent_text, text_selection) = if dark {
+        (
+            Color32::from_rgb(0xfb, 0x92, 0x3c),
+            Color32::from_rgb(0xea, 0x58, 0x0c),
+            Color32::from_rgb(0xfb, 0x92, 0x3c),
+            Color32::from_rgba_unmultiplied(0xf9, 0x73, 0x16, 60),
+        )
+    } else {
+        (Color32::from_rgb(0x9a, 0x34, 0x0a), Color32::from_rgb(0x7c, 0x2d, 0x12), t.accent, Color32::from_rgba_unmultiplied(0xc2, 0x41, 0x0c, 48))
+    };
+    let dock_strip = if dark { t.canvas } else { t.inset };
+    let pins = if dark { &mut theme.pins.dark } else { &mut theme.pins.light };
     for (token, color) in [
-        // the dock's tab strip: a shade darker than the panels, so the shown tab reads as part of its panel
-        (C::SurfaceBackground, t.inset),
+        // The dock's tab strip sits a shade darker than panels so the active tab joins its panel.
+        (C::SurfaceBackground, dock_strip),
         (C::SurfaceChrome, t.chrome),
         (C::SurfacePanel, t.chrome),
+        (C::SurfaceRaised, t.inset),
         (C::SurfaceCanvas, t.canvas),
         (C::SurfaceSunken, t.field),
         (C::SurfaceControl, t.button),
@@ -832,16 +850,37 @@ fn build_framework_theme(kind: ThemeKind) -> Option<craft::theme::ThemeDef> {
         (C::TextMuted, t.text_label),
         (C::TextFaint, t.text_dim),
         (C::TextDisabled, t.text_disabled),
+        (C::TextOnAccent, t.on_accent),
+        (C::TextOnStrong, t.on_accent),
         (C::LineDivider, t.divider),
         (C::LineBorder, t.field_border),
         (C::LineControlEdge, t.button_border),
+        (C::LineFocus, t.focus),
+        (C::LineFocusPick, t.focus),
         (C::StateHover, t.hover),
         (C::StatePressed, t.pressed),
+        (C::StateSelected, t.cell_selected),
+        (C::StateSelectedHover, t.hover),
+        (C::StateTextSelection, text_selection),
         (C::AccentSolid, t.accent),
+        (C::AccentHover, accent_hover),
+        (C::AccentPressed, accent_pressed),
+        (C::AccentStrong, t.accent),
+        (C::AccentStrongHover, accent_hover),
+        (C::AccentStrongPressed, accent_pressed),
+        (C::AccentSoft, t.tool_active),
+        (C::AccentBorder, t.accent),
+        (C::AccentText, accent_text),
+        (C::AccentOnSoft, accent_text),
+        (C::OverlayLine, t.accent),
+        (C::DataSelection, text_selection),
     ] {
         pins.colors.insert(token, Rgba::from(color));
     }
     pins.colors.insert(C::SurfaceScrim, Rgba::BLACK.with_alpha(SCRIM_ALPHA));
+    if dark {
+        theme.high_contrast.dark.colors.insert(C::SurfaceRaised, Rgba::from(t.inset));
+    }
     Some(theme)
 }
 
@@ -1837,5 +1876,45 @@ mod tests {
                 }
             }
         });
+    }
+
+    #[test]
+    fn dark_themes_use_spotify_neutral_surfaces_and_strike_orange_accent() {
+        let charcoal = Tokens::for_kind(ThemeKind::Charcoal);
+        assert_eq!(charcoal.grid_bg, Color32::from_rgb(0x00, 0x00, 0x00));
+        assert_eq!(charcoal.canvas, Color32::from_rgb(0x12, 0x12, 0x12));
+        assert_eq!(charcoal.chrome, Color32::from_rgb(0x18, 0x18, 0x18));
+        assert_eq!(charcoal.inset, Color32::from_rgb(0x24, 0x24, 0x24));
+        assert_eq!(charcoal.cell_selected, Color32::from_rgb(0x28, 0x28, 0x28));
+        assert_eq!(charcoal.accent, Color32::from_rgb(0xF9, 0x73, 0x16));
+        assert_eq!(charcoal.focus, Color32::from_rgb(0xFB, 0x92, 0x3C));
+        assert_eq!(charcoal.on_accent, Color32::from_rgb(0x00, 0x00, 0x00));
+        for kind in [ThemeKind::Charcoal, ThemeKind::Midnight] {
+            let t = Tokens::for_kind(kind);
+            for (name, c) in [
+                ("grid_bg", t.grid_bg),
+                ("canvas", t.canvas),
+                ("chrome", t.chrome),
+                ("cell", t.cell),
+                ("inset", t.inset),
+                ("field", t.field),
+                ("button", t.button),
+                ("hover", t.hover),
+                ("pressed", t.pressed),
+                ("divider", t.divider),
+                ("field_border", t.field_border),
+                ("button_border", t.button_border),
+            ] {
+                assert!(
+                    c.r() == c.g() && c.g() == c.b(),
+                    "{kind:?}.{name} must be pure neutral charcoal (R==G==B), got ({}, {}, {})",
+                    c.r(),
+                    c.g(),
+                    c.b()
+                );
+            }
+            assert_eq!(t.accent, Color32::from_rgb(0xF9, 0x73, 0x16), "{kind:?} uses PWDS Strike Orange");
+            assert_eq!(t.on_accent, Color32::BLACK, "{kind:?} uses pure black ink on Strike Orange");
+        }
     }
 }

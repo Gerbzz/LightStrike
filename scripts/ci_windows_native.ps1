@@ -10,18 +10,16 @@ New-Item -ItemType Directory -Force -Path $directory | Out-Null
 if (!(Test-Path -LiteralPath $binary)) { throw 'The native editor must be built before desktop capture.' }
 
 $start = [System.Diagnostics.ProcessStartInfo]::new($binary)
-$start.ArgumentList.Add('--memory')
-$start.ArgumentList.Add('--control')
-$start.ArgumentList.Add('18940')
+$start.Arguments = '--memory --control 18940'
 $start.UseShellExecute = $false
 $start.RedirectStandardOutput = $true
 $start.RedirectStandardError = $true
 # Let the application's Windows renderer probe DX12, Vulkan and GL in order.
 # The public Windows runner has no OpenGL 2.0 context for forced glow.
-$start.Environment['LIGHTCRAFT_GPU'] = '0'
-$start.Environment['LIGHTCRAFT_NO_PREFS'] = '1'
+$start.EnvironmentVariables['LIGHTCRAFT_GPU'] = '0'
+$start.EnvironmentVariables['LIGHTCRAFT_NO_PREFS'] = '1'
 # Keep fallback warnings observable even if the runner inherited RUST_LOG.
-$start.Environment['LIGHTCRAFT_LOG'] = 'info'
+$start.EnvironmentVariables['LIGHTCRAFT_LOG'] = 'info'
 $process = [System.Diagnostics.Process]::Start($start)
 if ($null -eq $process) { throw 'Windows did not start the photo editor process.' }
 $stdout = $process.StandardOutput.ReadToEndAsync()
@@ -118,7 +116,35 @@ public static class LightStrikeWindowBounds {
     $status['window_height'] = $height
     $status['native_width'] = $reply.result.width
     $status['native_height'] = $reply.result.height
+    $status['graceful_shutdown'] = $false
     $status | ConvertTo-Json | Set-Content -LiteralPath $statusPath
+
+    # Attempt clean graceful shutdown via control protocol (`app.quit`), then WM_CLOSE, before falling back to Kill().
+    $quitClient = $null
+    try {
+        $quitClient = [System.Net.Sockets.TcpClient]::new()
+        $quitClient.ReceiveTimeout = 3000
+        $quitClient.SendTimeout = 3000
+        $quitClient.Connect('127.0.0.1', 18940)
+        $qStream = $quitClient.GetStream()
+        $qBytes = [System.Text.Encoding]::UTF8.GetBytes('{"id":3,"method":"engine.execute","params":{"command":"app.quit","params":{}}}' + "`n")
+        $qStream.Write($qBytes, 0, $qBytes.Length)
+        $qStream.Flush()
+    }
+    catch { }
+    finally { if ($null -ne $quitClient) { $quitClient.Dispose() } }
+
+    if ($process.WaitForExit(5000)) {
+        $status['graceful_shutdown'] = ($process.ExitCode -eq 0)
+        $status['exit_code'] = $process.ExitCode
+    }
+    else {
+        try { [void]$process.CloseMainWindow() } catch { }
+        if ($process.WaitForExit(4000)) {
+            $status['graceful_shutdown'] = ($process.ExitCode -eq 0)
+            $status['exit_code'] = $process.ExitCode
+        }
+    }
 }
 finally {
     if (!$process.HasExited) { $process.Kill() }
@@ -128,6 +154,10 @@ finally {
     $outText | Set-Content -LiteralPath (Join-Path $directory 'native-stdout.txt')
     $errText | Set-Content -LiteralPath (Join-Path $directory 'native-stderr.txt')
     $process.Dispose()
+}
+
+if (($outText + $errText) -match 'panicked at|RUST_BACKTRACE') {
+    throw 'Native editor stderr reported a Rust panic during smoke run.'
 }
 
 # LightStrike can silently rasterize a shadow UI after its native compositor times out.

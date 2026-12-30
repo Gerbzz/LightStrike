@@ -16,12 +16,42 @@ pub(super) fn agents_tab(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens)
     use craft::ui::patterns::preferences::SettingsDraft;
     use serde_json::{Value, json};
     if !app.agents.mcp_flag() {
-        // LightCraft had no agent consent of its own before the launcher's switch, so without the
-        // flag there is nothing to set here.
+        use super::widgets::{heading, row};
+        use craft::theme::TypeRole;
+        const CLI_LAUNCH: &str = "lightcraft --control 7980";
+        const CLI_MCP: &str = "lightcraft-cli mcp --connect 127.0.0.1:7980";
+        heading(ui, t, "Local MCP & Control Protocol");
         hint(
             ui,
             t,
-            "AI apps reach the open LightStrike window once PWDS Strike Launcher › Settings › AI agents is available on this computer. Until then they work with LightStrike without a window.",
+            "AI clients can drive LightStrike headlessly with lightcraft-cli mcp, or connect to a running window started with --control PORT (or LIGHTCRAFT_CONTROL_PORT).",
+        );
+        row(ui, t, crate::i18n::tr("Start with control"), |ui| {
+            ui.add(egui::Label::new(egui::RichText::new(CLI_LAUNCH).font(Tokens::role(ui, TypeRole::Mono)).color(t.text)).selectable(true));
+            if super::controls::button(ui, "settingsAgentsCopyLaunch", "Copy", true) {
+                ui.ctx().copy_text(CLI_LAUNCH.to_owned());
+                app.toast(ui.ctx(), crate::i18n::tr("Copied command to clipboard"));
+            }
+        });
+        row(ui, t, crate::i18n::tr("Attach MCP server"), |ui| {
+            ui.add(egui::Label::new(egui::RichText::new(CLI_MCP).font(Tokens::role(ui, TypeRole::Mono)).color(t.text)).selectable(true));
+            if super::controls::button(ui, "settingsAgentsCopyMcp", "Copy", true) {
+                ui.ctx().copy_text(CLI_MCP.to_owned());
+                app.toast(ui.ctx(), crate::i18n::tr("Copied command to clipboard"));
+            }
+        });
+        let can_open = app.services.open_url.is_some();
+        row(ui, t, crate::i18n::tr("Documentation"), |ui| {
+            if super::controls::button(ui, "settingsAgentsDocs", "Open MCP Documentation", can_open)
+                && let Err(e) = crate::links::open(app, crate::links::HELP)
+            {
+                app.toast_error(ui.ctx(), e);
+            }
+        });
+        hint(
+            ui,
+            t,
+            "When launched through PWDS Strike Launcher with AI agents enabled, launcher-managed permissions and folder controls appear here automatically.",
         );
         return;
     }

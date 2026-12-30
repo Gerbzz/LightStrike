@@ -616,7 +616,7 @@ fn main() -> eframe::Result {
             log::error!("window: could not receive Finder opens from the previous launch: {e}");
             launch_notices.push(notices::Notice::new(
                 notices::NOT_IMPORTED,
-                lightcraft_ui_egui::i18n::tr("LightCraft could not recover the files opened in Finder. Try opening them again."),
+                lightcraft_ui_egui::i18n::tr("LightStrike could not recover the files opened in Finder. Try opening them again."),
             ));
             Vec::new()
         });
@@ -820,13 +820,13 @@ fn main() -> eframe::Result {
                 if session_broken {
                     app.notices.push(Notice::new(
                         notices::CRASH_REPORTING_UNAVAILABLE,
-                        "LightCraft Nightly could not record this session's exit, so an unexpected close will not be reported next time.",
+                        "LightStrike Nightly could not record this session's exit, so an unexpected close will not be reported next time.",
                     ));
                 }
                 if previous_nightly_unclean {
                     app.notices.push(Notice::new(
                         notices::CLOSED_UNEXPECTEDLY,
-                        "LightCraft Nightly closed unexpectedly last time. The library kept its recovery records, so reopen it to see what was saved.",
+                        "LightStrike Nightly closed unexpectedly last time. The library kept its recovery records, so reopen it to see what was saved.",
                     ));
                     notice_shown_in_callback.store(true, std::sync::atomic::Ordering::Relaxed);
                 }

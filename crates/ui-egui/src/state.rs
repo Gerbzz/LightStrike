@@ -614,6 +614,9 @@ pub struct UiState {
     /// The last person page left: the People view offers a way back to it next to its title.
     #[serde(skip)]
     pub last_person: Option<String>,
+    /// Views left via `view.back` (`<`), restored by `view.forward` (`>`).
+    #[serde(skip)]
+    pub nav_forward: Vec<(ViewMode, Option<String>)>,
     /// Assisted Culling's burst settings last confirmed (gap in seconds, similarity), for this
     /// session; `None` until the dialog is first confirmed (then 10 s, 0.93).
     #[serde(skip)]
@@ -1187,6 +1190,7 @@ impl Default for UiState {
             person_page: None,
             person_from: None,
             last_person: None,
+            nav_forward: Vec::new(),
             cull_burst: None,
             cull_stack: false,
             dismissed_faces: Default::default(),

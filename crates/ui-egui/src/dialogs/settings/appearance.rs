@@ -63,7 +63,7 @@ fn theme_card<V: PartialEq + Copy>(ui: &mut egui::Ui, t: &Tokens, card: ThemeCar
                 ui.horizontal(|ui| {
                     ui.label(RichText::new(crate::i18n::tr(title)).font(Tokens::role(ui, TypeRole::BodyStrong)).color(t.text));
                     if active {
-                        ui.label(RichText::new(crate::i18n::tr("In Use")).font(Tokens::role(ui, TypeRole::Caption)).color(t.accent));
+                        ui.label(RichText::new(crate::i18n::tr("In Use")).font(Tokens::role(ui, TypeRole::Caption)).color(t.focus));
                     }
                 });
                 let shown = options.iter().find(|(v, _)| v == value).or(options.first()).map(|(_, k)| *k).unwrap_or_default();

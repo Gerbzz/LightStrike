@@ -1,7 +1,7 @@
 //! The button component: its sizes, its looks in every theme and state, what screen readers hear,
 //! and that a disabled one can't be clicked.
 
-use egui::{Color32, Pos2, Rect, pos2, vec2};
+use egui::{Pos2, Rect, pos2, vec2};
 
 use crate::button::{Button, Kind, Size, State, contrast, look};
 use crate::icons::Icon;
@@ -92,14 +92,18 @@ fn text_on_a_fill_reads_at_aa_in_every_theme_and_state() {
 }
 
 #[test]
-fn hover_and_press_are_darker_and_disabled_is_faded() {
-    let t = Tokens::for_kind(ThemeKind::Charcoal);
-    let luma = |c: Color32| u32::from(c.r()) + u32::from(c.g()) + u32::from(c.b());
-    let fill = |s| look(&t, Kind::Primary, s).fill.map(luma).unwrap_or(0);
-    assert!(fill(State::Hovered) < fill(State::Idle));
-    assert!(fill(State::Pressed) < fill(State::Hovered));
-    let disabled = look(&t, Kind::Primary, State::Disabled);
-    assert!(disabled.content.a() < 255, "faded");
+fn hover_and_press_are_distinct_and_disabled_is_faded() {
+    for kind in ThemeKind::ALL {
+        let t = Tokens::for_kind(kind);
+        let idle = look(&t, Kind::Primary, State::Idle).fill.unwrap();
+        let hover = look(&t, Kind::Primary, State::Hovered).fill.unwrap();
+        let press = look(&t, Kind::Primary, State::Pressed).fill.unwrap();
+        assert_ne!(hover, idle, "{kind:?}: hover must differ from idle");
+        assert_ne!(press, hover, "{kind:?}: pressed must differ from hover");
+        assert_ne!(press, idle, "{kind:?}: pressed must differ from idle");
+        let disabled = look(&t, Kind::Primary, State::Disabled);
+        assert!(disabled.content.a() < 255, "{kind:?}: faded");
+    }
 }
 
 #[test]

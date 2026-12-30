@@ -222,7 +222,7 @@ fn drop_zones(ui: &mut egui::Ui, t: &Tokens, pointer: Option<egui::Pos2>, draggi
         let zone = row.shrink2(vec2(INSET, 4.0));
         register(ui, key, zone);
         let over = dragging && pointer.is_some_and(|p| zone.contains(p));
-        let stroke = if over { Stroke::new(1.5, t.accent) } else { Stroke::new(1.0, t.divider) };
+        let stroke = if over { Stroke::new(1.5, t.focus) } else { Stroke::new(1.0, t.divider) };
         ui.painter().rect_stroke(zone, 6.0, stroke, StrokeKind::Inside);
         ui.painter().text(
             zone.center(),

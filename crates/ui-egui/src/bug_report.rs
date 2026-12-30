@@ -480,7 +480,7 @@ pub fn dialog_body(ui: &mut egui::Ui, t: &crate::theme::Tokens, opts: &mut Repor
     ui.set_min_width(520.0);
     ui.label(
         egui::RichText::new(tr(
-            "LightCraft uploads nothing itself. Create Report saves a report file to attach, and opens a new GitHub issue in your browser filled in with what is shown below: check it there before you submit it.",
+            "LightStrike uploads nothing itself. Create Report saves a report file to attach, and opens a new GitHub issue in your browser filled in with what is shown below: check it there before you submit it.",
         ))
         .color(t.text_dim),
     );
@@ -489,14 +489,12 @@ pub fn dialog_body(ui: &mut egui::Ui, t: &crate::theme::Tokens, opts: &mut Repor
         .rows(4)
         .width(ui.available_width())
         .show(ui);
-    let r = ui.checkbox(&mut opts.private, tr("Hide my home folder and photo file names"));
-    crate::widgets::register(ui, "check:reportBugPrivate", r.rect);
+    crate::dialogs::settings::check(ui, "reportBugPrivate", &mut opts.private, "Hide my home folder and photo file names");
     if !opts.private {
         ui.label(egui::RichText::new(tr("The issue is public: it will show your home folder and photo file names.")).color(t.caution));
     }
     if logs.iter().any(|l| !l.current) {
-        let r = ui.checkbox(&mut opts.previous_logs, tr("Also attach the logs of the two previous runs"));
-        crate::widgets::register(ui, "check:reportBugPrevious", r.rect);
+        crate::dialogs::settings::check(ui, "reportBugPrevious", &mut opts.previous_logs, "Also attach the logs of the two previous runs");
     }
     ui.label(
         egui::RichText::new(tr("A raw file? Name the camera model, and share the file through a link (Google Drive, Dropbox…).")).color(t.text_dim),

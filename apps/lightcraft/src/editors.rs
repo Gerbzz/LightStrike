@@ -4,9 +4,11 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-/// The name the UI asks for when it means PhotoCraft (`lightcraft_ui_egui::state::PHOTOCRAFT`).
+/// The name the UI asks for when it means PhotoStrike (legacy `PHOTOCRAFT` alias also accepted).
 const PHOTOCRAFT: &str = lightcraft_ui_egui::state::PHOTOCRAFT;
-/// PhotoCraft's application id (Flatpak, desktop entry).
+const PHOTOSTRIKE: &str = "PhotoStrike";
+/// PhotoStrike's application id (Flatpak, desktop entry), with upstream PhotoCraft fallback.
+const PHOTOSTRIKE_ID: &str = "com.pwds.photostrike";
 const PHOTOCRAFT_ID: &str = "ai.storyteller.photocraft";
 
 /// How an editor is started.
@@ -18,8 +20,8 @@ enum Launcher {
     Program(PathBuf),
     /// macOS: `open -a <app>` (an application name or bundle path).
     MacApp(String),
-    /// The PhotoCraft Flatpak, with the file forwarded into its sandbox.
-    Flatpak,
+    /// The PhotoStrike / PhotoCraft Flatpak, with the file forwarded into its sandbox.
+    Flatpak(&'static str),
 }
 
 /// Whether `app` can be started (Settings ▸ External Editing names it; "" = the system default):
@@ -44,9 +46,9 @@ pub fn open_with(path: &str, app: &str) -> Result<(), String> {
             c.arg(path);
             c
         }
-        Launcher::Flatpak => {
+        Launcher::Flatpak(app_id) => {
             let mut c = Command::new("flatpak");
-            c.args(["run", "--file-forwarding", PHOTOCRAFT_ID, "@@", path, "@@"]);
+            c.args(["run", "--file-forwarding", app_id, "@@", path, "@@"]);
             c
         }
     };
@@ -97,9 +99,9 @@ fn all_command(launcher: Launcher, paths: &[String]) -> Option<Command> {
             c.args(paths);
             c
         }
-        Launcher::Flatpak => {
+        Launcher::Flatpak(app_id) => {
             let mut c = Command::new("flatpak");
-            c.args(["run", "--file-forwarding", PHOTOCRAFT_ID, "@@"]).args(paths).arg("@@");
+            c.args(["run", "--file-forwarding", app_id, "@@"]).args(paths).arg("@@");
             c
         }
     };
@@ -122,22 +124,31 @@ fn launcher(app: &str) -> Result<Launcher, String> {
     if app.is_empty() {
         return Ok(Launcher::Default);
     }
-    if !app.eq_ignore_ascii_case(PHOTOCRAFT) {
+    if !app.eq_ignore_ascii_case(PHOTOCRAFT) && !app.eq_ignore_ascii_case(PHOTOSTRIKE) {
         return Ok(if cfg!(target_os = "macos") { Launcher::MacApp(app.to_string()) } else { Launcher::Program(PathBuf::from(app)) });
     }
-    find_photocraft().ok_or_else(|| {
+    find_photostrike().ok_or_else(|| {
         "PhotoStrike isn't installed. Install it via PWDS Strike Launcher or set the executable path in Settings → External Editing.".to_string()
     })
 }
 
-fn find_photocraft() -> Option<Launcher> {
+fn find_photostrike() -> Option<Launcher> {
     let env = |k: &str| std::env::var_os(k).map(|v| v.to_string_lossy().to_string());
     if cfg!(target_os = "macos") {
-        // the usual places, then wherever Spotlight knows it (by bundle id or bundle name)
-        let home = env("HOME").map(|h| Path::new(&h).join("Applications/PhotoCraft.app"));
-        let usual = [Some(PathBuf::from("/Applications/PhotoCraft.app")), home].into_iter().flatten().find(|p| p.is_dir());
+        // PhotoStrike first, then PhotoCraft fallback (usual places, then Spotlight)
+        let usual = [
+            Some(PathBuf::from("/Applications/PhotoStrike.app")),
+            env("HOME").map(|h| Path::new(&h).join("Applications/PhotoStrike.app")),
+            Some(PathBuf::from("/Applications/PhotoCraft.app")),
+            env("HOME").map(|h| Path::new(&h).join("Applications/PhotoCraft.app")),
+        ]
+        .into_iter()
+        .flatten()
+        .find(|p| p.is_dir());
         let spotlight = || {
-            let query = format!("kMDItemCFBundleIdentifier == '{PHOTOCRAFT_ID}' || kMDItemFSName == 'PhotoCraft.app'");
+            let query = format!(
+                "kMDItemCFBundleIdentifier == '{PHOTOSTRIKE_ID}' || kMDItemFSName == 'PhotoStrike.app' || kMDItemCFBundleIdentifier == '{PHOTOCRAFT_ID}' || kMDItemFSName == 'PhotoCraft.app'"
+            );
             let mut c = Command::new("mdfind");
             c.arg(query);
             crate::window_gpu::strip_relaunch_env(&mut c);
@@ -147,46 +158,68 @@ fn find_photocraft() -> Option<Launcher> {
         return usual.or_else(spotlight).map(|p| Launcher::MacApp(p.to_string_lossy().to_string()));
     }
     if cfg!(target_os = "windows") {
+        let strike_install = reg_query(r"HKLM\Software\PhotoStrike", Some("InstallDir"));
+        let strike_app = reg_query(r"HKLM\Software\Microsoft\Windows\CurrentVersion\App Paths\photostrike.exe", None);
+        if let Some(p) = windows_strike_candidates(strike_install, strike_app, env).into_iter().find(|p| p.is_file()) {
+            return Some(Launcher::Program(p));
+        }
         let install_dir = reg_query(r"HKLM\Software\PhotoCraft", Some("InstallDir"));
         let app_path = reg_query(r"HKLM\Software\Microsoft\Windows\CurrentVersion\App Paths\photocraft.exe", None);
         return windows_candidates(install_dir, app_path, env).into_iter().find(|p| p.is_file()).map(Launcher::Program);
     }
-    // Linux, FreeBSD: on the PATH (.deb, .rpm, tarball), a desktop entry (AppImage, which
-    // registers one on first run; its Exec a path or a name on the PATH), an AppImage where people
-    // keep them, else the Flatpak
+    // Linux, FreeBSD: PhotoStrike first, then PhotoCraft fallback
     let path_dirs: Vec<PathBuf> = env("PATH").into_iter().flat_map(|p| std::env::split_paths(&p).collect::<Vec<_>>()).collect();
     let on_path = |name: &Path| resolve_program(name, &path_dirs);
     let from_entry = || {
-        desktop_entry_dirs(env).into_iter().find_map(|d| {
-            let text = std::fs::read_to_string(d.join(format!("{PHOTOCRAFT_ID}.desktop"))).ok()?;
-            desktop_exec(&text)
-                // a wrapper (`Exec=env VAR=1 /opt/PhotoCraft/photocraft %F`) would be started with the photo only:
-                // skip it and look further
-                .filter(|p| p.file_name().is_some_and(|n| n.to_string_lossy().to_lowercase().contains("photocraft")))
-                .and_then(|p| on_path(&p))
-        })
+        for (app_id, needle) in [(PHOTOSTRIKE_ID, "photostrike"), (PHOTOCRAFT_ID, "photocraft")] {
+            if let Some(p) = desktop_entry_dirs(env).into_iter().find_map(|d| {
+                let text = std::fs::read_to_string(d.join(format!("{app_id}.desktop"))).ok()?;
+                desktop_exec(&text)
+                    .filter(|p| p.file_name().is_some_and(|n| n.to_string_lossy().to_lowercase().contains(needle)))
+                    .and_then(|p| on_path(&p))
+            }) {
+                return Some(p);
+            }
+        }
+        None
     };
     let appimage = || {
         let home = env("HOME")?;
         let dirs = [Path::new(&home).join("Applications"), Path::new(&home).join(".local/bin")];
-        // both folders, so the newest version wins whichever it is in
         let mut found: Vec<PathBuf> = dirs
             .iter()
             .filter_map(|d| std::fs::read_dir(d).ok())
             .flat_map(|rd| rd.flatten().map(|e| e.path()).filter(|p| is_photocraft_appimage(p) && p.is_file()).collect::<Vec<_>>())
             .collect();
-        // the newest version by name (1.10 after 1.9)
         found.sort_by_key(|p| version_key(&p.file_name().map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default()));
         found.pop()
     };
-    if let Some(p) = on_path(Path::new("photocraft")).or_else(from_entry).or_else(appimage) {
+    if let Some(p) = on_path(Path::new("photostrike")).or_else(|| on_path(Path::new("photocraft"))).or_else(from_entry).or_else(appimage) {
         return Some(Launcher::Program(p));
     }
-    let mut probe = Command::new("flatpak");
-    probe.args(["info", PHOTOCRAFT_ID]);
-    crate::window_gpu::strip_relaunch_env(&mut probe);
-    let flatpak = probe.output().is_ok_and(|o| o.status.success());
-    flatpak.then_some(Launcher::Flatpak)
+    for app_id in [PHOTOSTRIKE_ID, PHOTOCRAFT_ID] {
+        let mut probe = Command::new("flatpak");
+        probe.args(["info", app_id]);
+        crate::window_gpu::strip_relaunch_env(&mut probe);
+        if probe.output().is_ok_and(|o| o.status.success()) {
+            return Some(Launcher::Flatpak(app_id));
+        }
+    }
+    None
+}
+
+/// Where Windows installers put `photostrike.exe` (Strike Suite native editor), most specific first.
+fn windows_strike_candidates(install_dir: Option<String>, app_path: Option<String>, env: impl Fn(&str) -> Option<String>) -> Vec<PathBuf> {
+    let mut out: Vec<PathBuf> = Vec::new();
+    out.extend(install_dir.map(|d| Path::new(&d).join("photostrike.exe")));
+    out.extend(app_path.map(|p| PathBuf::from(p.trim_matches('"'))));
+    for var in ["ProgramW6432", "ProgramFiles"] {
+        out.extend(env(var).map(|d| Path::new(&d).join("PhotoStrike").join("photostrike.exe")));
+        out.extend(env(var).map(|d| Path::new(&d).join("PWDS").join("PhotoStrike").join("photostrike.exe")));
+    }
+    out.extend(env("LOCALAPPDATA").map(|d| Path::new(&d).join("Programs").join("PhotoStrike").join("photostrike.exe")));
+    out.extend(env("LOCALAPPDATA").map(|d| Path::new(&d).join("Programs").join("PWDS").join("PhotoStrike").join("photostrike.exe")));
+    out
 }
 
 /// Where the Windows installers put `photocraft.exe`, most specific first: the folder the MSI
@@ -278,10 +311,10 @@ fn version_key(name: &str) -> Vec<(u64, String)> {
     out
 }
 
-/// An AppImage of PhotoCraft by its file name (`PhotoCraft-1.2-x86_64.AppImage`, any case).
+/// An AppImage of PhotoStrike or PhotoCraft by its file name (any case).
 fn is_photocraft_appimage(p: &Path) -> bool {
     let name = p.file_name().map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default();
-    name.contains("photocraft") && name.ends_with(".appimage")
+    (name.contains("photostrike") || name.contains("photocraft")) && name.ends_with(".appimage")
 }
 
 /// The first application bundle in `mdfind` output (one path per line).
@@ -318,8 +351,8 @@ mod tests {
             (c.get_program().to_string_lossy().into_owned(), args(&c)),
             ("open".into(), vec!["-a".into(), "DxO PhotoLab 8".into(), paths[0].clone(), paths[1].clone()])
         );
-        let c = all_command(Launcher::Flatpak, &paths).unwrap();
-        assert_eq!(args(&c), ["run", "--file-forwarding", PHOTOCRAFT_ID, "@@", &paths[0], &paths[1], "@@"]);
+        let c = all_command(Launcher::Flatpak(PHOTOSTRIKE_ID), &paths).unwrap();
+        assert_eq!(args(&c), ["run", "--file-forwarding", PHOTOSTRIKE_ID, "@@", &paths[0], &paths[1], "@@"]);
         assert!(all_command(Launcher::Default, &paths).is_none(), "the system default opens them one by one");
     }
 

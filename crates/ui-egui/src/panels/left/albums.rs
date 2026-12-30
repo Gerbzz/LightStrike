@@ -686,7 +686,7 @@ fn album_drag_over(
     let released = ui.input(|i| i.pointer.primary_released());
     match drop {
         Some(AlbumDrop::Into(folder)) => {
-            ui.painter().rect_stroke(rect.shrink2(vec2(8.0, 1.0)), 4.0, egui::Stroke::new(1.5, t.accent), egui::StrokeKind::Inside);
+            ui.painter().rect_stroke(rect.shrink2(vec2(8.0, 1.0)), 4.0, egui::Stroke::new(1.5, t.focus), egui::StrokeKind::Inside);
             if released {
                 drop_album(app, ui, dragged, Some(folder));
             }
@@ -694,8 +694,8 @@ fn album_drag_over(
         Some(AlbumDrop::Place { parent, before, above }) => {
             let y = if above { rect.top() + 0.5 } else { rect.bottom() - 0.5 };
             let (x0, x1) = (rect.left() + 18.0 + depth as f32 * LEVEL, ui.clip_rect().right() - 8.0);
-            ui.painter().circle_stroke(pos2(x0, y), 3.0, egui::Stroke::new(1.5, t.accent));
-            ui.painter().line_segment([pos2(x0 + 3.0, y), pos2(x1.max(x0 + 3.0), y)], egui::Stroke::new(2.0, t.accent));
+            ui.painter().circle_stroke(pos2(x0, y), 3.0, egui::Stroke::new(1.5, t.focus));
+            ui.painter().line_segment([pos2(x0 + 3.0, y), pos2(x1.max(x0 + 3.0), y)], egui::Stroke::new(2.0, t.focus));
             if released {
                 place_album(app, ui, dragged, parent, before);
             }
@@ -830,7 +830,7 @@ fn drop_target(app: &mut LightcraftApp, ui: &mut egui::Ui, rect: Rect, a: &Album
         crate::i18n::tr_format!("Add {n} photo{} to “{}”", if fresh == 1 { "" } else { "s" }, a.name, n = fresh),
     );
     let t = Tokens::get(ui.ctx());
-    ui.painter().rect_stroke(rect.shrink2(vec2(8.0, 1.0)), 4.0, egui::Stroke::new(1.5, t.accent), egui::StrokeKind::Inside);
+    ui.painter().rect_stroke(rect.shrink2(vec2(8.0, 1.0)), 4.0, egui::Stroke::new(1.5, t.focus), egui::StrokeKind::Inside);
     if released {
         drop_photos_on_album(app, ui, a, ids, there);
         app.ui.dragging_photos = None;

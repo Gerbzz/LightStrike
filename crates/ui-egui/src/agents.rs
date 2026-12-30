@@ -85,7 +85,7 @@ impl Agents {
     pub fn set_settings(&mut self, settings: AgentSettings) -> Result<(), String> {
         match &self.settings_dir {
             Some(dir) => agent_settings::save(dir, &settings).map_err(|e| format!("couldn't save the agent settings: {e}"))?,
-            None => return Err("couldn't save the agent settings: LightCraft has no settings folder".to_string()),
+            None => return Err("couldn't save the agent settings: LightStrike has no settings folder".to_string()),
         }
         self.settings = settings;
         Ok(())

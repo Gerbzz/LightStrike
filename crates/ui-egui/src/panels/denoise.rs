@@ -1044,7 +1044,7 @@ pub fn model_dialog(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens, info
         ui.label(RichText::new(tr("This file cannot be used yet")).font(Tokens::role(ui, TypeRole::BodyStrong)).color(t.caution));
         ui.add(
             egui::Label::new(
-                RichText::new(sentence(tr(info["reason"].as_str().unwrap_or("It is not a denoise model LightCraft understands"))))
+                RichText::new(sentence(tr(info["reason"].as_str().unwrap_or("It is not a denoise model LightStrike understands"))))
                     .color(t.text_label),
             )
             .wrap(),
@@ -1084,9 +1084,9 @@ pub fn model_dialog(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens, info
     if download {
         let host = info["host"].as_str().unwrap_or("its own repository");
         let text = if info["domain"] == "denoise" {
-            tr_format!("Downloads from {host}. LightCraft then verifies and installs the model, keeping your current default if set.", host = host)
+            tr_format!("Downloads from {host}. LightStrike then verifies and installs the model, keeping your current default if set.", host = host)
         } else {
-            tr_format!("Downloads from {host}. LightCraft then verifies and installs the model, and makes AI Denoise available.", host = host)
+            tr_format!("Downloads from {host}. LightStrike then verifies and installs the model, and makes AI Denoise available.", host = host)
         };
         ui.add(egui::Label::new(RichText::new(text).color(t.text_label)).wrap());
     } else if info["domain"] == "denoise" && info["alreadyInstalled"] != true {
@@ -1104,7 +1104,7 @@ pub fn model_dialog(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens, info
     }
     if kind == "draft" {
         ui.add_space(gap.tight);
-        ui.label(RichText::new(tr("LightCraft does not know this model, so it assumed:")).color(t.text_label));
+        ui.label(RichText::new(tr("LightStrike does not know this model, so it assumed:")).color(t.text_label));
         for a in info["assumptions"].as_array().into_iter().flatten().filter_map(Value::as_str) {
             ui.add(
                 egui::Label::new(
@@ -1124,9 +1124,9 @@ pub fn model_dialog(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens, info
     ui.add_space(gap.row);
     check(ui, "denoiseModel.accept", accepted, "I have read these terms and accept them for my own use");
     let closing = if download {
-        "Nothing is fetched until you accept. The model is kept on this computer only; LightCraft never uploads or shares it."
+        "Nothing is fetched until you accept. The model is kept on this computer only; LightStrike never uploads or shares it."
     } else {
-        "The model is kept on this computer only. LightCraft never uploads or shares it."
+        "The model is kept on this computer only. LightStrike never uploads or shares it."
     };
     ui.label(RichText::new(tr(closing)).font(Tokens::role(ui, TypeRole::Label)).color(t.text_dim));
 }

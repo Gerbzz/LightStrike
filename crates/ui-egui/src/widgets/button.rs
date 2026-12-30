@@ -194,19 +194,40 @@ pub fn look(t: &Tokens, kind: Kind, state: State) -> Look {
 }
 
 fn look_in(p: &Palette, kind: Kind, state: State) -> Look {
-    let filled = |base: Color32| {
-        let base = fill_for_white(base, p.on_accent);
-        // hover and press go darker: white on them only reads better
+    let primary = || {
+        // Dark themes use bright PWDS Strike Orange (#F97316) with pure black ink (#000000, 7.5:1):
+        // hover lifts to #FB923C (9.3:1) and press deepens to #EA580C (5.9:1). Light themes use
+        // deep Strike Orange (#C2410C / #B03808) with white ink and darken on hover/press.
+        if p.on_accent == Color32::BLACK {
+            let fill = match state {
+                State::Idle | State::Disabled => p.accent,
+                State::Hovered => Color32::from_rgb(0xfb, 0x92, 0x3c),
+                State::Pressed => Color32::from_rgb(0xea, 0x58, 0x0c),
+            };
+            Look { fill: Some(fill), border: None, content: p.on_accent }
+        } else {
+            let base = fill_for_white(p.accent, p.on_accent);
+            let fill = match state {
+                State::Idle | State::Disabled => base,
+                State::Hovered => darker(base, 0.12),
+                State::Pressed => darker(base, 0.22),
+            };
+            Look { fill: Some(fill), border: None, content: p.on_accent }
+        }
+    };
+    let danger = || {
+        // Danger red always carries high-contrast white text across dark and light themes.
+        let base = fill_for_white(p.reject, Color32::WHITE);
         let fill = match state {
             State::Idle | State::Disabled => base,
             State::Hovered => darker(base, 0.12),
             State::Pressed => darker(base, 0.22),
         };
-        Look { fill: Some(fill), border: None, content: p.on_accent }
+        Look { fill: Some(fill), border: None, content: Color32::WHITE }
     };
     let look = match kind {
-        Kind::Primary => filled(p.accent),
-        Kind::Danger => filled(p.reject),
+        Kind::Primary => primary(),
+        Kind::Danger => danger(),
         Kind::Secondary => Look {
             fill: Some(match state {
                 State::Idle | State::Disabled => p.button,

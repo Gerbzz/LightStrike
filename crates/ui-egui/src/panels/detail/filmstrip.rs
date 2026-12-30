@@ -106,7 +106,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
         app.ui.film_height = crate::state::FILM_HEIGHT_MIN;
     }
     if grip.has_focus() {
-        ui.painter().rect_filled(Rect::from_min_size(r.min, vec2(r.width(), 2.0)), 0.0, t.accent);
+        ui.painter().rect_filled(Rect::from_min_size(r.min, vec2(r.width(), 2.0)), 0.0, t.focus);
     }
     match height_keys(ui, &grip) {
         Some(HeightKey::Steps(n)) => app.ui.film_height = crate::state::film_height(r.height() + n * crate::state::FILM_HEIGHT_STEP, view_h),

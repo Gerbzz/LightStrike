@@ -21,6 +21,8 @@ struct Palette {
     button: Color32,
     hover: Color32,
     pressed: Color32,
+    tool_active: Color32,
+    accent: Color32,
     text: Color32,
     focus: Color32,
     border: Color32,
@@ -28,7 +30,16 @@ struct Palette {
 
 impl From<&Tokens> for Palette {
     fn from(t: &Tokens) -> Self {
-        Self { button: t.button, hover: t.hover, pressed: t.pressed, text: t.text, focus: t.focus, border: t.button_border }
+        Self {
+            button: t.button,
+            hover: t.hover,
+            pressed: t.pressed,
+            tool_active: t.tool_active,
+            accent: t.accent,
+            text: t.text,
+            focus: t.focus,
+            border: t.button_border,
+        }
     }
 }
 
@@ -92,10 +103,11 @@ impl Component for DenseTextButton {
     fn style(cx: &StyleCx<'_>, key: DenseTextButtonStyleKey) -> DenseStyle {
         let p = key.palette;
         let color = |value: Color32| cx.color(craft::theme::Rgba::from(value));
-        // The original selected face stays pressed even when hovered. A disabled scope already
-        // fades its painter; do not fade its colours twice or change the selected surface.
+        // Active/selected dense buttons use the subtle PWDS Strike Orange selection fill
+        // (`tool_active`) and a 1 pt accent border so active tabs and segmented choices stand out
+        // clearly from inactive neutral peers while keeping >= 5.5:1 text contrast.
         let fill = if key.active {
-            Stateful::new(color(p.pressed))
+            Stateful::new(color(p.tool_active))
         } else if key.face == Face::Quiet {
             let idle = color(Color32::TRANSPARENT);
             Stateful::new(idle).off(States::new(idle, color(p.hover), color(p.pressed), idle))
@@ -103,7 +115,13 @@ impl Component for DenseTextButton {
             Stateful::new(color(p.button)).off(States::new(color(p.button), color(p.hover), color(p.hover), color(p.button)))
         };
         let surface = SurfaceLook::new(fill).radius(CornerRadius::same(4));
-        let surface = if key.face == Face::Outlined { surface.border(Stateful::new(color(p.border)), 1.0) } else { surface };
+        let surface = if key.active {
+            surface.border(Stateful::new(color(p.accent)), 1.0)
+        } else if key.face == Face::Outlined {
+            surface.border(Stateful::new(color(p.border)), 1.0)
+        } else {
+            surface
+        };
         DenseStyle {
             surface,
             // Inside the control so narrow/mobile clipping never hides the keyboard focus ring.

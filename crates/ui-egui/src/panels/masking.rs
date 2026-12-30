@@ -111,25 +111,25 @@ fn kind_label(s: &MaskShape) -> (&'static str, Icon) {
         MaskShape::DepthRange { .. } => ("Depth Range", Icon::Sliders),
         MaskShape::Subject => ("Subject", Icon::Subject),
         MaskShape::Sky => ("Sky", Icon::Sky),
-        MaskShape::Background => ("Background", Icon::Subject),
-        MaskShape::Object { .. } => ("Object", Icon::Subject),
+        MaskShape::Background => ("Background", Icon::MaskBackground),
+        MaskShape::Object { .. } => ("Object", Icon::MaskObject),
         MaskShape::Prompt { text, .. } if text == "sky" => ("Sky", Icon::Sky),
-        MaskShape::Prompt { .. } => ("Describe", Icon::Subject),
+        MaskShape::Prompt { .. } => ("Describe", Icon::MaskDescribe),
         MaskShape::People { .. } => ("People", Icon::Subject),
         MaskShape::Landscape { .. } => ("Landscape", Icon::Sky),
     }
 }
 
 const TILE: f32 = 52.0;
-const TILE_GAP: f32 = 6.0;
+const TILE_GAP: f32 = 4.0;
 /// Room left and right of a tile's label.
-const TILE_PAD: f32 = 3.0;
+const TILE_PAD: f32 = 2.0;
 
 /// Columns, tile width and label size of the Create New Mask grid in `width`, `label(size)` being
 /// the widest label at a font size: four tiles of up to 52 pt (at least 48), else three, else two —
-/// the first that fits the labels at 10.5 pt, or at 9.5 pt before a column is dropped. A tile grows
-/// past 52 pt for a long (translated) label. In a panel too narrow even for that, two tiles whose
-/// labels are cut short.
+/// the first that fits the labels at 10.5 pt, 9.5 pt, or 9.0 pt before a column is dropped. A tile
+/// grows past 52 pt for a long (translated) label. In a panel too narrow even for that, two tiles
+/// whose labels are cut short.
 fn tile_layout(width: f32, label: impl Fn(f32) -> f32) -> (usize, f32, f32) {
     let room = |n: usize| ((width - (n as f32 - 1.0) * TILE_GAP) / n as f32).floor();
     for n in [4, 3, 2] {
@@ -137,14 +137,14 @@ fn tile_layout(width: f32, label: impl Fn(f32) -> f32) -> (usize, f32, f32) {
         if n == 4 && w < 48.0 {
             continue;
         }
-        for size in [10.5, 9.5] {
+        for size in [10.5, 9.5, 9.0] {
             let need = (label(size) + 2.0 * TILE_PAD).ceil();
             if need <= w {
                 return (n, w.min(TILE.max(need)), size);
             }
         }
     }
-    (2, room(2).max(24.0), 9.5)
+    (2, room(2).max(24.0), 9.0)
 }
 
 /// Draw the tools on a standalone surface without the dock's scroll area.
@@ -234,11 +234,11 @@ fn creation_area(app: &mut LightcraftApp, ui: &mut egui::Ui, panel: Rect, tiles:
 fn create_tiles(app: &mut LightcraftApp, ui: &mut egui::Ui) {
     let t = Tokens::get(ui.ctx());
     let tiles: [(&str, &str, Icon); 10] = [
-        ("object", "Object", Icon::Subject),
-        ("prompt", "Describe", Icon::Subject),
+        ("object", "Object", Icon::MaskObject),
+        ("prompt", "Describe", Icon::MaskDescribe),
         ("subject", "Subject", Icon::Subject),
         ("sky", "Sky", Icon::Sky),
-        ("background", "Background", Icon::Subject),
+        ("background", "Background", Icon::MaskBackground),
         ("brush", "Brush", Icon::Brush),
         ("linear", "Linear", Icon::Linear),
         ("radial", "Radial", Icon::Radial),
@@ -1501,7 +1501,7 @@ fn range_controls(app: &mut LightcraftApp, ui: &mut egui::Ui, comp: usize, shape
             p.rect_stroke(
                 Rect::from_min_max(pos2(x(lo), rect.top() + 2.0), pos2(x(hi), rect.bottom() - 2.0)),
                 2.0,
-                Stroke::new(1.5, t.accent),
+                Stroke::new(1.5, t.focus),
                 egui::StrokeKind::Middle,
             );
             for v in [lo, hi] {

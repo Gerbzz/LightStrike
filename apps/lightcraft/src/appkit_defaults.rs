@@ -118,7 +118,7 @@ pub fn still_on_notice(still_on: &[&str]) -> Option<String> {
         return None;
     }
     let why = tr(
-        "A macOS setting outside LightCraft (a launch argument or an installed profile) keeps the system's own menu rows on, so these rows can show twice in the menu bar:",
+        "A macOS setting outside LightStrike (a launch argument or an installed profile) keeps the system's own menu rows on, so these rows can show twice in the menu bar:",
     );
     Some(format!("{why}\n{}", rows.join("\n")))
 }

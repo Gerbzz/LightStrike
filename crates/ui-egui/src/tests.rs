@@ -44,6 +44,7 @@ mod dng_redo;
 mod docking_acceptance;
 mod drag_contract;
 mod drop_import;
+mod e2e_smoke;
 mod edit_layout;
 mod empty_library;
 mod error_kinds;

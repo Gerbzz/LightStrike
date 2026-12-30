@@ -18,7 +18,7 @@ use super::right::header;
 use crate::LightcraftApp;
 use crate::icons::Icon;
 use crate::theme::Tokens;
-use crate::widgets::{divider, register, text_button, text_button_quiet};
+use crate::widgets::{divider, text_button, text_button_quiet};
 
 /// The Simple panel's sliders.
 const SIMPLE: [&str; 6] = ["negative.exposure", "negative.brightness", "negative.contrast", "negative.temp", "negative.tint", "negative.saturation"];
@@ -334,13 +334,23 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui, id: PhotoId) {
     header(ui, "Convert Negative");
     padded(ui, |ui| {
         let mut on = shown;
-        let r = ui.checkbox(&mut on, crate::i18n::tr("Film negative"));
-        register(ui, "check:negativeOn", r.rect);
-        if r.changed() {
-            if !on {
-                put_selector_away(app);
+        let out = {
+            use craft::ui::choice::Checkbox;
+            use craft::ui::contract::{Bind, Props as _, Show as _};
+            Checkbox::new(Bind::given(on)).id_salt("check:negativeOn").label(crate::i18n::tr("Film negative").to_owned()).show(ui)
+        };
+        if !craft::ui::runtime::measure::active(ui.ctx()) {
+            crate::widgets::register_response("check:negativeOn", out.response.rect, &out.response);
+            if let Some(&next) = out.events.committed()
+                && ui.is_enabled()
+                && next != on
+            {
+                on = next;
+                if !on {
+                    put_selector_away(app);
+                }
+                set(app, ui, json!({"on": on}));
             }
-            set(app, ui, json!({"on": on}));
         }
         ui.add_space(gap.stack);
         // (a conversion whose section is hidden keeps its mode until it is shown: a mode change sends

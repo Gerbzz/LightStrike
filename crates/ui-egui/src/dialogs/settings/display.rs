@@ -1,7 +1,6 @@
 use super::appearance::appearance;
 use super::widgets::{check, choices, heading, hint, path_label, row};
 use super::{GridBadges, LightcraftApp, RichText, Tokens, Value, json};
-use crate::widgets::register;
 use craft::theme::TypeRole;
 
 // ---------------------------------------------------------------------------------- Interface
@@ -98,16 +97,28 @@ pub(super) fn interface_tab(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Toke
     let mut reduce = app.reduce_motion();
     let has_system = app.system_reduce_motion_available();
     ui.horizontal(|ui| {
-        let r = ui.checkbox(&mut reduce, crate::i18n::tr("Reduce motion"));
-        register(ui, "check:settings.reduceMotion".to_string(), r.rect);
-        if r.changed() {
-            app.ui.settings.reduce_motion = Some(reduce);
-        }
-        r.on_hover_text(crate::i18n::tr(if has_system {
+        use craft::ui::choice::Checkbox;
+        use craft::ui::contract::{Bind, Props as _, Show as _};
+        let tip = crate::i18n::tr(if has_system {
             "Turns off zoom and spinner animations. Fades stay. Follows the system's Reduce Motion until you change it here."
         } else {
             "Turns off zoom and spinner animations. Fades stay."
-        }));
+        });
+        let out = Checkbox::new(Bind::given(reduce))
+            .id_salt(("settings-check", "settings.reduceMotion"))
+            .label(crate::i18n::tr("Reduce motion").to_owned())
+            .tooltip(tip.to_owned())
+            .show(ui);
+        if !craft::ui::runtime::measure::active(ui.ctx()) {
+            crate::widgets::register_response("check:settings.reduceMotion", out.response.rect, &out.response);
+            if let Some(&on) = out.events.committed()
+                && ui.is_enabled()
+                && on != reduce
+            {
+                reduce = on;
+                app.ui.settings.reduce_motion = Some(reduce);
+            }
+        }
         if has_system
             && app.ui.settings.reduce_motion.is_some()
             && crate::widgets::text_button(ui, "settings.reduceMotionFollow", "Use the system setting", false).clicked()

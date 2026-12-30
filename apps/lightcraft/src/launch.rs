@@ -77,7 +77,7 @@ pub(crate) fn launch_imports_in(args: &[String], cwd: Option<&std::path::Path>, 
                 log::warn!("one library at a time: not opening {dir} given at launch");
                 notices.push(Notice::new(
                     heading::LIBRARY_NOT_OPENED,
-                    format!("{dir} was not opened: LightCraft opens one library at a time. Open it with File → Open Library…"),
+                    format!("{dir} was not opened: LightStrike opens one library at a time. Open it with File → Open Library…"),
                 ));
             }
             Some(LaunchPath::Import(p)) => files.push(p),
@@ -165,7 +165,7 @@ pub(crate) fn stopped_text(error: &str, gpu_failure: Option<&str>) -> String {
             "{error}. {} ({reason}). {}",
             tr("GPU failure"),
             tr(
-                "LightCraft renders on the CPU from its next start. You can turn GPU rendering back on in Settings → Performance → Use the GPU for rendering."
+                "LightStrike renders on the CPU from its next start. You can turn GPU rendering back on in Settings → Performance → Use the GPU for rendering."
             ),
         ),
         None => error.to_string(),

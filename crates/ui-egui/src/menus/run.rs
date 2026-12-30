@@ -1076,6 +1076,7 @@ fn ui_commands_2(app: &mut LightcraftApp, ctx: &egui::Context, id: &str, p: &Val
             Ok(json!({"autoAdvance": app.ui.auto_advance}))
         }
         "view.back" => view_back_command(app, ctx),
+        "view.forward" => view_forward_command(app),
         "view.slideshow" => {
             // the photos in view, full screen, with the playback settings (see panels::slideshow)
             let now = app.tick_now();
@@ -2522,10 +2523,10 @@ fn ui_commands_11(app: &mut LightcraftApp, ctx: &egui::Context, id: &str, p: &Va
             let path = match p.get("path").and_then(Value::as_str) {
                 Some(x) => Some(x.to_string()),
                 None => {
-                    let name = format!("{}.lcpreset", group.as_deref().unwrap_or("LightCraft Presets"));
+                    let name = format!("{}.lcpreset", group.as_deref().unwrap_or("LightStrike Presets"));
                     let req = PickRequest::save(
                         export_presets_title(app, group.as_deref()),
-                        crate::i18n::tr("LightCraft Preset"),
+                        crate::i18n::tr("LightStrike Preset"),
                         &["lcpreset"],
                         name.clone(),
                     );
@@ -2674,10 +2675,13 @@ fn view_back_command(app: &mut LightcraftApp, ctx: &egui::Context) -> Result<Val
         // Esc leaves the crop tool (the crop stays), as C does; the next Esc goes back
         panel(app, ctx, RightPanel::Crop, "Crop, Rotate, Geometry")?;
     } else if app.ui.view == ViewMode::People && app.ui.person_page.is_some() {
-        app.ui.person_page = None;
+        let prev = app.ui.person_page.take();
+        app.ui.nav_forward.push((ViewMode::People, prev));
     } else if matches!(app.ui.view, ViewMode::Compare | ViewMode::Survey | ViewMode::Reference) {
+        app.ui.nav_forward.push((app.ui.view, None));
         app.ui.view = ViewMode::Detail;
     } else if app.ui.view == ViewMode::Detail {
+        app.ui.nav_forward.push((ViewMode::Detail, None));
         // a photo opened from a person's page (or the unnamed faces) goes back there, also after stepping to
         // other photos in the loupe. Otherwise return to the last grid.
         match app.ui.person_from.take() {
@@ -2686,6 +2690,17 @@ fn view_back_command(app: &mut LightcraftApp, ctx: &egui::Context) -> Result<Val
                 app.ui.person_page = name;
             }
             _ => app.ui.view = app.ui.grid(),
+        }
+    }
+    Ok(Value::Null)
+}
+
+/// The `view.forward` command: restores the view most recently left via `view.back`.
+fn view_forward_command(app: &mut LightcraftApp) -> Result<Value, String> {
+    if let Some((view, person_page)) = app.ui.nav_forward.pop() {
+        app.ui.view = view;
+        if view == ViewMode::People {
+            app.ui.person_page = person_page;
         }
     }
     Ok(Value::Null)
@@ -3649,7 +3664,7 @@ fn file_export_mask_effects_command(app: &mut LightcraftApp, ctx: &egui::Context
             let name = format!("{}.lceffect", p.get("group").and_then(Value::as_str).unwrap_or("Effect Presets"));
             let req = PickRequest::save(
                 crate::i18n::tr("Export Effect Presets"),
-                crate::i18n::tr("LightCraft Effect Presets"),
+                crate::i18n::tr("LightStrike Effect Presets"),
                 &["lceffect"],
                 name.clone(),
             );

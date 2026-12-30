@@ -533,7 +533,7 @@ fn folder_rows(
     let pointer = ui.input(|i| i.pointer.latest_pos());
     let under_drag = pu.dragging_template.is_some() && crate::docking::drop_target(ui, r, pointer);
     if under_drag {
-        ui.painter().rect_stroke(r.shrink(1.0), 4.0, Stroke::new(1.5, t.accent), StrokeKind::Inside);
+        ui.painter().rect_stroke(r.shrink(1.0), 4.0, Stroke::new(1.5, t.focus), StrokeKind::Inside);
     } else if resp.hovered() {
         ui.painter().rect_filled(r, 4.0, t.hover.gamma_multiply(0.6));
     }
@@ -1207,7 +1207,7 @@ fn package_cells(
     // the selected cell's outline and resize handle go over everything
     let Some(sel) = pu.selected.and_then(|s| cells.iter().find(|c| c.id == s)) else { return };
     let rect = sheet.rect(&sel.rect);
-    painter.rect_stroke(rect, 0.0, Stroke::new(2.0, t.accent), StrokeKind::Outside);
+    painter.rect_stroke(rect, 0.0, Stroke::new(2.0, t.focus), StrokeKind::Outside);
     let handle = Rect::from_center_size(rect.right_bottom(), Vec2::splat(HANDLE));
     painter.rect_filled(handle, 2.0, t.accent);
     if !crate::panels::detail::host::live(ui) {

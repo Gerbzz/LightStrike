@@ -180,7 +180,7 @@ fn the_welcome_tour_is_translated_in_every_catalog() {
 #[test]
 fn startup_failure_message_names_the_error_and_the_log() {
     let (title, text) = startup_failed_message("no adapter", Some("/home/a/.config/lightcraft/logs/lightcraft.log"));
-    assert_eq!(title, "LightCraft could not start");
+    assert_eq!(title, "LightStrike could not start");
     assert!(text.contains("no adapter") && text.ends_with("lightcraft.log"), "{text}");
     assert!(!startup_failed_message("no adapter", None).1.contains("log file"));
 }
@@ -821,7 +821,7 @@ fn ukrainian_panels_dialogs_and_letters_paint_with_bundled_fonts() {
     app.ui.left_panel = true;
     let text = painted_text(&ctx, &mut app, Locale::Uk);
     assert!(text.contains(Locale::Uk.tr("My Photos")) && text.contains(Locale::Uk.tr("All Photos")), "{text}");
-    for (command, title) in [("app.about", "About LightCraft"), ("app.shortcuts", "Keyboard Shortcuts"), ("app.settings", "Settings")] {
+    for (command, title) in [("app.about", "About LightStrike"), ("app.shortcuts", "Keyboard Shortcuts"), ("app.settings", "Settings")] {
         app.ui.dialog = None;
         app.run(command, serde_json::json!({})).unwrap();
         let text = painted_text(&ctx, &mut app, Locale::Uk);
@@ -848,7 +848,7 @@ fn italian_panels_dialogs_and_letters_paint_with_bundled_fonts() {
     app.ui.left_panel = true;
     let text = painted_text(&ctx, &mut app, Locale::It);
     assert!(text.contains(Locale::It.tr("My Photos")) && text.contains(Locale::It.tr("All Photos")), "{text}");
-    for (command, title) in [("app.about", "About LightCraft"), ("app.shortcuts", "Keyboard Shortcuts"), ("app.settings", "Settings")] {
+    for (command, title) in [("app.about", "About LightStrike"), ("app.shortcuts", "Keyboard Shortcuts"), ("app.settings", "Settings")] {
         app.ui.dialog = None;
         app.run(command, serde_json::json!({})).unwrap();
         let text = painted_text(&ctx, &mut app, Locale::It);
@@ -875,7 +875,7 @@ fn finnish_panels_dialogs_and_letters_paint_with_bundled_fonts() {
     app.ui.left_panel = true;
     let text = painted_text(&ctx, &mut app, Locale::Fi);
     assert!(text.contains(Locale::Fi.tr("My Photos")) && text.contains(Locale::Fi.tr("All Photos")), "{text}");
-    for (command, title) in [("app.about", "About LightCraft"), ("app.shortcuts", "Keyboard Shortcuts"), ("app.settings", "Settings")] {
+    for (command, title) in [("app.about", "About LightStrike"), ("app.shortcuts", "Keyboard Shortcuts"), ("app.settings", "Settings")] {
         app.ui.dialog = None;
         app.run(command, serde_json::json!({})).unwrap();
         let text = painted_text(&ctx, &mut app, Locale::Fi);
@@ -989,7 +989,7 @@ fn german_panels_dialogs_and_glyphs_are_painted_without_extra_fonts() {
     app.ui.view = crate::state::ViewMode::People;
     let text = painted_text(&ctx, &mut app, Locale::De);
     assert!(text.contains(Locale::De.tr("Named People")), "{text}");
-    for (command, title) in [("app.about", "About LightCraft"), ("app.shortcuts", "Keyboard Shortcuts"), ("app.settings", "Settings")] {
+    for (command, title) in [("app.about", "About LightStrike"), ("app.shortcuts", "Keyboard Shortcuts"), ("app.settings", "Settings")] {
         app.ui.dialog = None;
         app.run(command, serde_json::json!({})).unwrap();
         let text = painted_text(&ctx, &mut app, Locale::De);
@@ -1306,7 +1306,7 @@ fn vietnamese_panels_dialogs_and_diacritics_paint_with_bundled_fonts() {
     app.ui.left_panel = true;
     let text = painted_text(&ctx, &mut app, Locale::Vi);
     assert!(text.contains(Locale::Vi.tr("My Photos")) && text.contains(Locale::Vi.tr("All Photos")), "{text}");
-    for (command, title) in [("app.about", "About LightCraft"), ("app.shortcuts", "Keyboard Shortcuts"), ("app.settings", "Settings")] {
+    for (command, title) in [("app.about", "About LightStrike"), ("app.shortcuts", "Keyboard Shortcuts"), ("app.settings", "Settings")] {
         app.ui.dialog = None;
         app.run(command, serde_json::json!({})).unwrap();
         let text = painted_text(&ctx, &mut app, Locale::Vi);
@@ -1778,9 +1778,9 @@ fn framework_words_follow_the_language() {
     assert!(i18n.check_all().is_empty(), "every row given to craft-i18n reads: {:?}", i18n.check_all());
     for language in [Locale::De, Locale::Uk, Locale::Fi, Locale::It, Locale::Vi] {
         let lang = framework_lang(language).unwrap_or_else(|| panic!("{language:?} is offered"));
-        let about = language.tr("About LightCraft");
-        assert_ne!(about, "About LightCraft", "{language:?} translates the About title");
-        assert_eq!(i18n.t(lang, "About {app}").replace("{app}", "LightCraft"), about);
+        let about = language.tr("About LightStrike");
+        assert_ne!(about, "About LightStrike", "{language:?} translates the About title");
+        assert_eq!(i18n.t(lang, "About {app}").replace("{app}", "LightStrike"), about);
         assert_eq!(i18n.t(lang, "Settings"), language.tr("Settings"));
         assert_eq!(i18n.t(lang, "no catalog has this text"), "no catalog has this text");
         // one host per language: the framework sees the same generation every frame

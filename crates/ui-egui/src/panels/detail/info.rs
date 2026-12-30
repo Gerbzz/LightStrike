@@ -233,7 +233,7 @@ pub(super) fn camera_preview_badge(ui: &mut egui::Ui, canvas: Rect, over: Rect) 
     p.rect_filled(r, 9.0, t.shade(165));
     p.galley(pos2(r.left() + 8.0, r.center().y - g.size().y / 2.0), g, t.photo_text);
     register(ui, "loupe:cameraPreview", r);
-    let tip = crate::i18n::tr("The camera's own JPEG, shown until LightCraft has rendered the raw. Judge colour and tone on the rendered photo.");
+    let tip = crate::i18n::tr("The camera's own JPEG, shown until LightStrike has rendered the raw. Judge colour and tone on the rendered photo.");
     super::host::target(ui, "camera-preview-badge", r, super::host::Target::new(format!("{text}: {tip}")).hover_only().tooltip(tip));
 }
 

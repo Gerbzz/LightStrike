@@ -324,7 +324,7 @@ fn selected_face_and_raw_user_label_are_preserved_in_each_app_theme() {
         for clipped in &frames.shapes {
             rect_shapes(&clipped.shape, &mut rects);
         }
-        assert!(rects.iter().any(|r| r.rect == rect && r.fill == t.pressed), "selected app face: {kind:?}");
+        assert!(rects.iter().any(|r| r.rect == rect && r.fill == t.tool_active), "selected app face: {kind:?}");
         let node = frames.nodes.get("Auto").unwrap();
         assert_eq!(node.role(), egui::accesskit::Role::Button);
         assert_eq!(node.toggled(), Some(egui::accesskit::Toggled::True));
@@ -379,7 +379,7 @@ fn quiet_button_has_no_fill_until_hovered_keeps_its_focus_ring_and_a_selected_on
         frames.settle(draw_with(true));
         let rect = frames.rect(id);
         let t = Tokens::get(&frames.ctx);
-        assert!(rects_of(&frames).iter().any(|r| r.rect == rect && r.fill == t.pressed), "selected quiet button is filled: {kind:?}");
+        assert!(rects_of(&frames).iter().any(|r| r.rect == rect && r.fill == t.tool_active), "selected quiet button is filled: {kind:?}");
     }
 }
 

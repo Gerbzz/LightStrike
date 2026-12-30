@@ -240,7 +240,7 @@ fn folder_drop_target(app: &mut LightcraftApp, ui: &mut egui::Ui, rect: Rect, n:
         return;
     }
     let t = Tokens::get(ui.ctx());
-    ui.painter().rect_stroke(rect.shrink2(vec2(8.0, 1.0)), 4.0, egui::Stroke::new(1.5, t.accent), egui::StrokeKind::Inside);
+    ui.painter().rect_stroke(rect.shrink2(vec2(8.0, 1.0)), 4.0, egui::Stroke::new(1.5, t.focus), egui::StrokeKind::Inside);
     if released {
         app.ui.dragging_photos = None;
         // a drop moves files on disk: asked first (as Lightroom Classic does), unless the person

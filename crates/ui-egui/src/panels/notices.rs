@@ -30,7 +30,7 @@ pub const DRIVE_ALMOST_FULL: &str = "Drive almost full";
 /// Heading of a notice about the graphics processor or the window's graphics.
 pub const GRAPHICS_PROBLEM: &str = "Graphics problem";
 /// Heading of the notice that the last session ended without a clean exit.
-pub const CLOSED_UNEXPECTEDLY: &str = "LightCraft closed unexpectedly";
+pub const CLOSED_UNEXPECTEDLY: &str = "LightStrike closed unexpectedly";
 /// Heading of the notice that the session's exit could not be recorded.
 pub const CRASH_REPORTING_UNAVAILABLE: &str = "Crash reporting unavailable";
 /// Heading of a notice that the library's saved map source can't be used, so the map shows OpenStreetMap.
@@ -129,7 +129,7 @@ pub fn gpu_notice(reason: Option<&str>, enabled: bool) -> Option<String> {
         return None;
     }
     let mut text =
-        crate::i18n::tr("No graphics processor found: LightCraft renders on the CPU, which is much slower. Details in Help → System Info.")
+        crate::i18n::tr("No graphics processor found: LightStrike renders on the CPU, which is much slower. Details in Help → System Info.")
             .to_string();
     if cfg!(target_os = "linux") {
         text.push(' ');

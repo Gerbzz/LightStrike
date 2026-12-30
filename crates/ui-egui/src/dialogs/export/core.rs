@@ -783,7 +783,7 @@ fn export_apple_photos_rows(ui: &mut egui::Ui, t: &Tokens, opts: &mut ExportOpti
             text(ui, "field:exportPhotosAlbum", "Album", &mut opts.photos_album, "none");
         });
         ui.label(
-            egui::RichText::new(crate::i18n::tr("The first time, macOS asks whether LightCraft may control Photos."))
+            egui::RichText::new(crate::i18n::tr("The first time, macOS asks whether LightStrike may control Photos."))
                 .font(Tokens::role(ui, craft::theme::TypeRole::Caption))
                 .color(t.text_dim),
         );

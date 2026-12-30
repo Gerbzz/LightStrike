@@ -310,12 +310,17 @@ fn lens_blur_brush(app: &mut LightcraftApp, ui: &mut egui::Ui, b: &lightcraft_de
                 });
             });
             let mut auto = app.ui.brush_auto_mask;
-            if ui
-                .checkbox(&mut auto, crate::i18n::tr("Auto Mask"))
-                .on_hover_text(crate::i18n::tr("Paint only areas like the one under the brush"))
-                .changed()
+            let real = !ui.is_sizing_pass() && !craft::ui::runtime::measure::active(ui.ctx());
             {
-                app.ui.brush_auto_mask = auto;
+                use craft::ui::contract::{Bind, Props as _, Show as _};
+                let _shown = craft::ui::choice::Checkbox::new(Bind::bound(&mut auto))
+                    .id_salt("lensBlurAutoMask")
+                    .label(crate::i18n::tr("Auto Mask").to_owned())
+                    .tooltip(crate::i18n::tr("Paint only areas like the one under the brush").to_owned())
+                    .show(ui);
+                if real && ui.is_enabled() && auto != app.ui.brush_auto_mask {
+                    app.ui.brush_auto_mask = auto;
+                }
             }
         });
     });

@@ -75,6 +75,12 @@ pub enum Icon {
     Radial,
     Sky,
     Subject,
+    /// Select Object mask tool: a geometric object framed by corner selection brackets.
+    MaskObject,
+    /// Describe mask tool: a prompt card with sparkle lines.
+    MaskDescribe,
+    /// Select Background mask tool: a hatched backdrop framing a silhouette.
+    MaskBackground,
     Picker,
     Rotate,
     /// A curved line with an arrow at both ends: drag to rotate, either way (the crop tool's pointer).
@@ -652,6 +658,34 @@ fn paint_with(p: &Painter, rect: Rect, icon: Icon, color: Color32, turn: Option<
             pen.circle(10.0, 7.0, 3.0);
             pen.arc(10.0, 18.0, 6.5, 200.0, 340.0);
             pen.rect(2.5, 2.5, 17.5, 17.5, 2.0);
+        }
+        MaskObject => {
+            // Corner selection brackets around a geometric diamond object
+            pen.line(&[(2.5, 6.5), (2.5, 2.5), (6.5, 2.5)]);
+            pen.line(&[(13.5, 2.5), (17.5, 2.5), (17.5, 6.5)]);
+            pen.line(&[(2.5, 13.5), (2.5, 17.5), (6.5, 17.5)]);
+            pen.line(&[(13.5, 17.5), (17.5, 17.5), (17.5, 13.5)]);
+            pen.closed(&[(10.0, 5.5), (14.5, 10.0), (10.0, 14.5), (5.5, 10.0)]);
+        }
+        MaskDescribe => {
+            // Prompt frame with text lines and an AI sparkle
+            pen.rect(2.5, 4.0, 17.5, 16.0, 2.0);
+            pen.line(&[(5.5, 8.5), (11.0, 8.5)]);
+            pen.line(&[(5.5, 12.0), (10.0, 12.0)]);
+            let pts = sparkle_pts(14.0, 10.0, 2.6);
+            for i in 0..8 {
+                pen.fill(&[(14.0, 10.0), pts[i], pts[(i + 1) % 8]], color);
+            }
+        }
+        MaskBackground => {
+            // Framed scene with diagonal background hatch lines behind a foreground silhouette
+            pen.rect(2.5, 2.5, 17.5, 17.5, 2.0);
+            pen.line(&[(3.0, 7.0), (7.0, 3.0)]);
+            pen.line(&[(13.0, 3.0), (17.0, 7.0)]);
+            pen.line(&[(3.0, 12.5), (6.0, 9.5)]);
+            pen.line(&[(14.0, 9.5), (17.0, 12.5)]);
+            pen.circle(10.0, 8.0, 2.4);
+            pen.arc(10.0, 17.5, 5.2, 205.0, 335.0);
         }
         Play => pen.fill(&[(6.0, 4.0), (6.0, 16.0), (16.0, 10.0)], color),
         Pause => {

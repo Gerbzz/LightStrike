@@ -1986,11 +1986,17 @@ fn render_bottom_toolbar(app: &mut LightcraftApp, ui: &mut egui::Ui, canvas: Rec
         }
         let menu = crate::widgets::icon_button(ui, "map:toolbar", Icon::ChevronDown, vec2(20.0, 20.0), false, true, "Choose what the toolbar shows");
         egui::Popup::menu(&menu).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+            use craft::ui::contract::{Bind, Props as _, Show as _};
+            let real = !ui.is_sizing_pass() && !craft::ui::runtime::measure::active(ui.ctx());
             for (key, label) in TOOLBAR_ITEMS {
-                let mut on = shown(key);
-                let r = ui.checkbox(&mut on, crate::i18n::tr(label));
-                crate::widgets::register(ui, format!("map:toolbar:{key}"), r.rect);
-                if r.clicked() {
+                let before = shown(key);
+                let mut on = before;
+                let r = craft::ui::choice::Checkbox::new(Bind::bound(&mut on))
+                    .id_salt(("mapToolbar", key))
+                    .label(crate::i18n::tr(label).to_owned())
+                    .show(ui);
+                crate::widgets::register(ui, format!("map:toolbar:{key}"), r.response.rect);
+                if real && on != before {
                     set_toolbar_item(map_ui, key, on);
                 }
             }

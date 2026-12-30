@@ -75,6 +75,14 @@ jobs:
           "commit=$env:GITHUB_SHA" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
           Write-Output "Resolved LightStrike version: $version ($env:GITHUB_SHA)"
 
+      - name: Run unit, theme contrast, and E2E smoke tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          cargo test --locked -p lightcraft-ui-egui --lib theme::
+          cargo test --locked -p lightcraft-ui-egui --lib tests::e2e_smoke
+          cargo test --locked -p lightcraft --bin lightcraft editors::
+
       - name: Build Windows x64 release binaries
         shell: pwsh
         env:
@@ -83,6 +91,18 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           cargo build --release --locked --target x86_64-pc-windows-msvc -p lightcraft -p lightcraft-cli
+
+      - name: Run headless CLI snapshot E2E smoke
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $cli = 'target\x86_64-pc-windows-msvc\release\lightcraft-cli.exe'
+          $out = Join-Path $env:RUNNER_TEMP 'lightstrike-ci-smoke.png'
+          & $cli snapshot --demo --size 1440x900 -o $out
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $out) -or (Get-Item -LiteralPath $out).Length -lt 10000) {
+            throw "Headless snapshot smoke failed: $out"
+          }
+          Write-Output "Headless snapshot smoke passed: $((Get-Item -LiteralPath $out).Length) bytes"
 
       - name: Verify PE headers and Windows branding metadata
         shell: pwsh

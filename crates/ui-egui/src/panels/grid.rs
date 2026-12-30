@@ -1870,7 +1870,7 @@ fn context_menu_open_and_edit(app: &mut LightcraftApp, ui: &mut egui::Ui, id: Ph
     // (desktop only: the web can't start programs)
     let can_edit_in = crate::menus::ui_enabled(app, "photo.editInPhotoCraft");
     Menu::submenu_row_enabled(ui, crate::i18n::tr("Edit In"), can_edit_in, |ui, _| {
-        if Row::new(crate::i18n::tr("Edit in PhotoCraft")).show(ui) {
+        if Row::new(crate::i18n::tr("Edit in PhotoStrike")).show(ui) {
             let _ = app.run("photo.editInPhotoCraft", json!({}));
         }
         if Row::new(crate::i18n::tr("Edit in Other Editor")).show(ui) {

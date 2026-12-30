@@ -69,6 +69,7 @@ fn updates155_real_retry_then_local_success_and_dismissal() {
     let count = calls.clone();
     let private = std::env::temp_dir().join(format!("lc-updates155-{}-{}", std::process::id(), lightcraft_preview::next_tick()));
     let mut app = LightcraftApp::new(lightcraft_engine::Session::new(), Default::default());
+    app.updates_rt.disabled = false;
     app.updates_rt.updater = Updater::new(&crate::UPDATE_APP, env!("CARGO_PKG_VERSION"))
         .with_pins_path(private.join("no-pins.json"))
         .with_paths(craft_update::Paths::under(&private))
@@ -219,6 +220,7 @@ fn updates155_click_widget_hits_the_real_result_footer() {
     use crate::headless::Headless;
     let private = std::env::temp_dir().join(format!("lc-updates155-hit-{}-{}", std::process::id(), lightcraft_preview::next_tick()));
     let mut app = LightcraftApp::new(lightcraft_engine::Session::new(), Default::default());
+    app.updates_rt.disabled = false;
     app.updates_rt.updater = Updater::new(&crate::UPDATE_APP, env!("CARGO_PKG_VERSION"))
         .with_pins_path(private.join("no-pins.json"))
         .with_paths(craft_update::Paths::under(&private))

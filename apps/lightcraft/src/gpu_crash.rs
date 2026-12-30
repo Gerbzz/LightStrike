@@ -51,8 +51,8 @@ pub(crate) fn gpu_crash_check_at(marker: Option<std::path::PathBuf>, in_memory: 
 
 pub(crate) fn gpu_crash_notice(what: &str) -> String {
     format!(
-        "LightCraft closed unexpectedly while using the GPU last time ({what}), so GPU rendering is now off and photos render on the CPU. \
-         To try the GPU again, turn on Settings → Performance → Use the GPU for rendering; to try another graphics backend, start LightCraft with \
+        "LightStrike closed unexpectedly while using the GPU last time ({what}), so GPU rendering is now off and photos render on the CPU. \
+         To try the GPU again, turn on Settings → Performance → Use the GPU for rendering; to try another graphics backend, start LightStrike with \
          LIGHTCRAFT_GPU_BACKEND=dx12, vulkan or off (see docs/gpu-pipeline.md → Troubleshooting)."
     )
 }
@@ -252,7 +252,7 @@ pub(crate) fn restart_args(args: impl IntoIterator<Item = std::ffi::OsString>, l
 
 /// What the restarted window says.
 fn gpu_lost_restart_notice() -> String {
-    tr("LightCraft restarted because the window's GPU device was lost. Your library was reopened. Check that your latest changes are there. \
+    tr("LightStrike restarted because the window's GPU device was lost. Your library was reopened. Check that your latest changes are there. \
          Restart any import or export that was still running.")
     .to_string()
 }

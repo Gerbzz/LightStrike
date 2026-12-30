@@ -88,7 +88,10 @@ fn nav_buttons(app: &mut LightcraftApp, ui: &mut egui::Ui, search_left: f32) {
         if icon_button(ui, "back", Icon::Back, vec2(30.0, 30.0), false, true, crate::i18n::tr("Back")).clicked() {
             let _ = app.run("view.back", json!({}));
         }
-        icon_button(ui, "forward", Icon::Forward, vec2(30.0, 30.0), false, false, crate::i18n::tr("Forward"));
+        let can_forward = !app.ui.nav_forward.is_empty();
+        if icon_button(ui, "forward", Icon::Forward, vec2(30.0, 30.0), false, can_forward, crate::i18n::tr("Forward")).clicked() {
+            let _ = app.run("view.forward", json!({}));
+        }
         if !app.native_menu {
             // no native menu bar (web, Windows, Linux): menus in the top bar
             ui.add_space(gap.item);
@@ -154,7 +157,7 @@ fn filter_button(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens, sr: Rec
         let c = fr.right_top() + vec2(-3.0, 8.0);
         ui.painter().circle_filled(c, 7.0, t.accent);
         // drawn inside a 14 pt badge: an exact size, not a type role
-        ui.painter().text(c, Align2::CENTER_CENTER, active.to_string(), t.semibold(9.5), t.canvas);
+        ui.painter().text(c, Align2::CENTER_CENTER, active.to_string(), t.semibold(9.5), t.on_accent);
     }
     if fresp.is_some_and(|r| craft::ui::contract::clicked(&r)) {
         let _ = app.run("view.filterBar", json!({}));
@@ -225,8 +228,8 @@ fn right_icons(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens, full: Rec
         None => crate::i18n::tr("Import Photos…").to_string(),
     };
     for (id, icon, tip, cmd) in [
-        ("source", Icon::Chat, "LightStrike source on GitHub", "app.github"),
-        ("cloud", Icon::Cloud, cloud_tip, ""),
+        ("preferences", Icon::Gear, "Settings…", "app.settings"),
+        ("cloud", Icon::Cloud, cloud_tip, "library.retrySave"),
         ("help", Icon::Help, "Keyboard shortcuts", "app.shortcuts"),
         ("share", Icon::Share, "Export", "dialog.export"),
         ("import", Icon::Plus, import_tip.as_str(), "file.addPhotos"),
@@ -243,15 +246,24 @@ fn right_icons(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens, full: Rec
             let c = r.right_top() + vec2(-5.0, 6.0);
             ui.painter().circle_filled(c, 6.0, t.reject);
             // drawn inside a 12 pt badge: an exact size, not a type role
-            ui.painter().text(c, Align2::CENTER_CENTER, "!", t.semibold(9.5), t.canvas);
+            ui.painter().text(c, Align2::CENTER_CENTER, "!", t.semibold(9.5), egui::Color32::WHITE);
             register(ui, "indicator:unsaved", r);
         }
         // a refusal says why (Import while a Lightroom catalog is coming in)
-        if resp.is_some_and(|resp| craft::ui::contract::clicked(&resp))
-            && !cmd.is_empty()
-            && let Err(e) = app.run(cmd, json!({}))
-        {
-            app.toast_error(ui.ctx(), e);
+        if resp.is_some_and(|resp| craft::ui::contract::clicked(&resp)) {
+            if cmd == "library.retrySave" {
+                match app.session.persist() {
+                    Ok(()) => {
+                        app.ui.unsaved_seen = false;
+                        app.toast(ui.ctx(), crate::i18n::tr("Library saved"));
+                    }
+                    Err(e) => app.toast_error(ui.ctx(), e.to_string()),
+                }
+            } else if !cmd.is_empty()
+                && let Err(e) = app.run(cmd, json!({}))
+            {
+                app.toast_error(ui.ctx(), e);
+            }
         }
         x -= 40.0;
     }
@@ -374,7 +386,7 @@ fn unsaved_tip(n: usize, e: &str) -> String {
     let s = crate::i18n::plural_s(n);
     let it = if n == 1 { "it" } else { "them" };
     crate::i18n::tr_format!(
-        "{n} change{} saved in memory but not written to disk: {e}\nLightCraft retries automatically; quitting now would lose {}.",
+        "{n} change{} saved in memory but not written to disk: {e}\nLightStrike retries automatically; quitting now would lose {}. Click to retry saving now.",
         s,
         it,
         e = e,
