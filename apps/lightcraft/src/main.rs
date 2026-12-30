@@ -383,13 +383,13 @@ fn refusal_dialog(flavor: build_flavor::BuildFlavor, desktop_session: bool, maco
 /// A launcher script has no terminal: say why it refused, in a native dialog on a Windows or
 /// X11/Wayland desktop session. macOS gets the console line only (`refusal_dialog`).
 fn report_launch_profile_error(error: &str) {
-    eprintln!("LightCraft launch profile: {error}");
+    eprintln!("LightStrike launch profile: {error}");
     let desktop_session = cfg!(windows)
         || cfg!(target_os = "macos")
         || (cfg!(target_os = "linux") && ["DISPLAY", "WAYLAND_DISPLAY"].into_iter().any(|key| std::env::var_os(key).is_some_and(|v| !v.is_empty())));
     if refusal_dialog(build_flavor::COMPILED, desktop_session, cfg!(target_os = "macos")) {
         if let Err(error) = initialize_nightly_process_identity() {
-            eprintln!("LightCraft launch profile: {error}");
+            eprintln!("LightStrike launch profile: {error}");
             return;
         }
         let _ = rfd::MessageDialog::new()
@@ -572,7 +572,7 @@ fn main() -> eframe::Result {
         match log_dir().filter(|_| !in_memory) {
             Some(dir) => match logger.attach_dir(&dir) {
                 Ok(path) => {
-                    log::info!("LightCraft {}, log file {}", env!("CARGO_PKG_VERSION"), path.display());
+                    log::info!("LightStrike {}, log file {}", env!("CARGO_PKG_VERSION"), path.display());
                     log_file = Some(path);
                 }
                 // The file sink has given up by now, so this goes to standard error only.
@@ -1007,12 +1007,12 @@ fn main() -> eframe::Result {
         let (finder_paths, quit_requested) = ([], false);
         // asked to quit while the renderer was starting: no other renderer and no error box
         if quit_requested {
-            log::error!("LightCraft could not open its window with {}: {e}; quitting as requested", window_renderer.name());
+            log::error!("LightStrike could not open its window with {}: {e}; quitting as requested", window_renderer.name());
             finish();
             return Ok(());
         }
         if window_gpu::relaunch_after_failure(&win_files, &args, &finder_paths, gpu_off_unsaved, finish) {
-            log::error!("LightCraft could not open its window with {}: {e}; trying the next renderer", window_renderer.name());
+            log::error!("LightStrike could not open its window with {}: {e}; trying the next renderer", window_renderer.name());
             return Ok(());
         }
         startup_failed(&e.to_string(), log_file.as_deref());

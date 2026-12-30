@@ -110,7 +110,7 @@ fn local_manifest(sibling: &Path, c: &str) -> Result<DenoiserManifest> {
     let bytes = read_capped(sibling, MAX_MANIFEST_BYTES).ok_or_else(|| bad(c, "denoise-model.json could not be read or is too large"))?;
     let manifest = manifest::parse(&bytes).map_err(|e| bad(c, format!("denoise-model.json: {e} (see docs/denoise.md)")))?;
     if manifest.id == lightcraft_denoise::builtin::ID {
-        return Err(bad(c, "the id `builtin` is LightCraft's own denoiser: give the model another id in its denoise-model.json"));
+        return Err(bad(c, "the id `builtin` is LightStrike's own denoiser: give the model another id in its denoise-model.json"));
     }
     Ok(manifest)
 }
@@ -188,12 +188,12 @@ fn identify(path: &Path, c: &str) -> Result<Source> {
         return Err(error);
     }
     let why = if !onnx {
-        "LightCraft does not know this file. Choose an ONNX file with a denoise-model.json beside it or a recognized model archive (see docs/denoise.md)."
+        "LightStrike does not know this file. Choose an ONNX file with a denoise-model.json beside it or a recognized model archive (see docs/denoise.md)."
     } else if path.with_file_name("model.json").is_file() {
-        "No denoise-model.json beside this .onnx file. The model.json there is another app's description, which LightCraft \
+        "No denoise-model.json beside this .onnx file. The model.json there is another app's description, which LightStrike \
          does not read: it needs its own denoise-model.json (see docs/denoise.md)"
     } else {
-        "No denoise-model.json beside this .onnx file: LightCraft needs one that says how to use the model (see docs/denoise.md)"
+        "No denoise-model.json beside this .onnx file: LightStrike needs one that says how to use the model (see docs/denoise.md)"
     };
     Err(bad(c, why))
 }
@@ -490,8 +490,8 @@ fn download(s: &mut Session, p: &Value) -> Result<Value> {
     const C: &str = "denoise.models.download";
     let id = str_param(p, "id").ok_or_else(|| bad(C, "missing `id`"))?;
     let dir = models_dir(s, C)?;
-    let k = known::find(id).ok_or_else(|| bad(C, "LightCraft has no download for that model: get the file from its page, then add it"))?;
-    let spec = k.download.clone().ok_or_else(|| bad(C, "LightCraft has no download for that model: get the file from its page, then add it"))?;
+    let k = known::find(id).ok_or_else(|| bad(C, "LightStrike has no download for that model: get the file from its page, then add it"))?;
+    let spec = k.download.clone().ok_or_else(|| bad(C, "LightStrike has no download for that model: get the file from its page, then add it"))?;
     if !cfg!(feature = "denoise") {
         return Err(bad(C, "this build cannot run denoise models, so there is nothing to download for it"));
     }
