@@ -26,6 +26,7 @@ struct Palette {
     text: Color32,
     focus: Color32,
     border: Color32,
+    edges: super::button::Edges,
 }
 
 impl From<&Tokens> for Palette {
@@ -39,6 +40,7 @@ impl From<&Tokens> for Palette {
             text: t.text,
             focus: t.focus,
             border: t.button_border,
+            edges: super::button::Edges::new(t),
         }
     }
 }
@@ -103,16 +105,14 @@ impl Component for DenseTextButton {
     fn style(cx: &StyleCx<'_>, key: DenseTextButtonStyleKey) -> DenseStyle {
         let p = key.palette;
         let color = |value: Color32| cx.color(craft::theme::Rgba::from(value));
-        // Active/selected dense buttons use the subtle PWDS Strike Orange selection fill
-        // (`tool_active`) and a 1 pt accent border so active tabs and segmented choices stand out
-        // clearly from inactive neutral peers while keeping >= 5.5:1 text contrast.
+        // The accent outline identifies the selected tab even while a peer is pressed.
         let fill = if key.active {
             Stateful::new(color(p.tool_active))
         } else if key.face == Face::Quiet {
             let idle = color(Color32::TRANSPARENT);
             Stateful::new(idle).off(States::new(idle, color(p.hover), color(p.pressed), idle))
         } else {
-            Stateful::new(color(p.button)).off(States::new(color(p.button), color(p.hover), color(p.hover), color(p.button)))
+            Stateful::new(color(p.button)).off(States::new(color(p.button), color(p.hover), color(p.pressed), color(p.button)))
         };
         let surface = SurfaceLook::new(fill).radius(CornerRadius::same(4));
         let surface = if key.active {
@@ -120,7 +120,7 @@ impl Component for DenseTextButton {
         } else if key.face == Face::Outlined {
             surface.border(Stateful::new(color(p.border)), 1.0)
         } else {
-            surface
+            p.edges.apply(cx, surface)
         };
         DenseStyle {
             surface,

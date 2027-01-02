@@ -29,6 +29,7 @@ struct Palette {
     button: Color32,
     button_hover: Color32,
     pressed: Color32,
+    edges: super::button::Edges,
 }
 
 impl Palette {
@@ -45,6 +46,7 @@ impl Palette {
             button: t.photo_plate,
             button_hover: t.mark(28),
             pressed: t.photo_accent_fill,
+            edges: Default::default(),
         }
     }
 }
@@ -53,15 +55,16 @@ impl From<&Tokens> for Palette {
     fn from(t: &Tokens) -> Self {
         Self {
             active: t.tool_active,
-            hover: t.hover.gamma_multiply(0.7),
+            hover: t.hover,
             icon: t.icon,
             text: t.text,
-            selected: t.pick,
+            selected: t.accent,
             disabled: t.text_disabled,
             focus: t.focus,
             button: t.button,
             button_hover: t.hover,
             pressed: t.pressed,
+            edges: super::button::Edges::new(t),
         }
     }
 }
@@ -119,11 +122,11 @@ impl Component for CompactIconButton {
             let fill = if key.active {
                 Stateful::new(color(p.pressed))
             } else {
-                Stateful::new(color(p.button)).off(States::new(color(p.button), color(p.button_hover), color(p.button_hover), color(p.button)))
+                Stateful::new(color(p.button)).off(States::new(color(p.button), color(p.button_hover), color(p.pressed), color(p.button)))
             };
             let ink = color(p.text);
             return CompactStyle {
-                plate: SurfaceLook::new(fill).radius(CornerRadius::same(4)),
+                plate: p.edges.apply(cx, SurfaceLook::new(fill).radius(CornerRadius::same(4))),
                 glyph: Stateful::new(ink).off(States::new(ink, ink, ink, color(p.disabled))),
                 focus: FocusLook::new(Stroke::new(2.0, p.focus), -2.0),
                 metrics: Metrics::new(),
@@ -132,13 +135,12 @@ impl Component for CompactIconButton {
         let plate = if key.active {
             Stateful::new(color(p.active))
         } else {
-            // The old face has no separate pressed colour: a press keeps its hovered plate.
-            Stateful::new(clear).off(States::new(clear, color(p.hover), color(p.hover), clear))
+            Stateful::new(clear).off(States::new(clear, color(p.hover), color(p.pressed), clear))
         };
         let rest = color(if key.active { p.selected } else { p.icon });
         let hover = color(if key.active { p.selected } else { p.text });
         CompactStyle {
-            plate: SurfaceLook::new(plate).radius(CornerRadius::same(4)),
+            plate: p.edges.apply(cx, SurfaceLook::new(plate).radius(CornerRadius::same(4))),
             glyph: Stateful::new(rest).off(States::new(rest, hover, hover, color(p.disabled))),
             focus: FocusLook::new(Stroke::new(2.0, p.focus), -2.0),
             metrics: Metrics::new(),

@@ -1377,7 +1377,8 @@ fn recent_row(ui: &mut egui::Ui, t: &Tokens, i: usize, library: &RecentLibrary, 
     let parent = dir.parent().map(|p| p.display().to_string()).unwrap_or_default();
     let ok = library.unavailable.is_none();
     // a library that can't be opened reads muted, not disabled-faint: its name and folder stay legible beside why
-    let (main, dim) = if ok { (t.text, t.text_dim) } else { (t.text_dim, t.text_dim) };
+    let dim = if selected { t.active_caption() } else { t.text_dim };
+    let main = if ok { t.text } else { dim };
     let background = ui.painter().add(egui::Shape::Noop);
     let space = craft::ui::runtime::env::Env::of(ui).tokens.space;
     let inner = egui::Frame::NONE.inner_margin(egui::Margin::symmetric(space.pad.regular as i8, space.pad.chip as i8)).show(ui, |ui| {

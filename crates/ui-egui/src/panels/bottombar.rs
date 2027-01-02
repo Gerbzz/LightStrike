@@ -60,8 +60,9 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui) {
                     // otherwise the compact View menu preserves those culling controls.
                     if ui.available_width() >= 291.0 + 12.0 + PILL_W {
                         for &(id, icon, mode, tip) in VIEW_MODES {
-                            if icon_button(ui, id, icon, vec2(32.0, 32.0), app.ui.view == mode, true, tip).clicked() {
-                                let _ = app.run(&format!("view.{id}"), json!({}));
+                            let available = view_available(app, mode);
+                            if icon_button(ui, id, icon, vec2(32.0, 32.0), app.ui.view == mode, available, tip).clicked() {
+                                switch_view(app, ui, id);
                             }
                         }
                         ui.add_space(gap.item);
@@ -92,6 +93,17 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui) {
         });
 }
 
+fn view_available(app: &LightcraftApp, mode: ViewMode) -> bool {
+    mode != ViewMode::Compare || crate::menus::ui_enabled(app, "view.compare")
+}
+
+fn switch_view(app: &mut LightcraftApp, ui: &egui::Ui, id: &str) {
+    // Even with two photos in the library, a filter may leave no candidate to compare.
+    if let Err(error) = app.run(&format!("view.{id}"), json!({})) {
+        app.toast_error(ui.ctx(), error);
+    }
+}
+
 fn second_window_button(app: &mut LightcraftApp, ui: &mut egui::Ui) {
     let label = crate::i18n::tr("Second Window");
     let mac = ui.ctx().os() == egui::os::OperatingSystem::Mac;
@@ -108,7 +120,7 @@ fn second_window_button(app: &mut LightcraftApp, ui: &mut egui::Ui) {
 const PILL_W: f32 = 208.0;
 
 /// The rating/flag pill and copy/paste settings, between `from` and `to` (the side groups): the
-/// copy buttons go first when there is no room (they are in the Edit menu too), then the pill.
+/// copy buttons go first when there is no room (they are in the Photo menu too), then the pill.
 fn centre(app: &mut LightcraftApp, ui: &mut egui::Ui, full: Rect, from: f32, to: f32) {
     let t = Tokens::get(ui.ctx());
     let has_clip = app.session.clipboard.is_some();
@@ -130,6 +142,9 @@ fn centre(app: &mut LightcraftApp, ui: &mut egui::Ui, full: Rect, from: f32, to:
         ui.new_child(egui::UiBuilder::new().max_rect(pill.shrink2(vec2(10.0, 4.0))).layout(egui::Layout::left_to_right(egui::Align::Center)));
     // Pill geometry: the 3 and 6 point gaps are counted into PILL_W.
     pill_ui.spacing_mut().item_spacing.x = 3.0;
+    if active.is_none() {
+        pill_ui.disable();
+    }
     let rating = active.as_ref().map(|p| p.rating).unwrap_or(0);
     if let Some(r) = crate::rating::Rating::new("bottom", rating).show(&mut pill_ui) {
         let mut params = json!({"rating": r});
@@ -539,10 +554,15 @@ fn view_menu(app: &mut LightcraftApp, ui: &mut egui::Ui, opener: &egui::Response
     let mut view = None;
     Menu::new(crate::i18n::tr("View")).id_salt("view-options-menu").opened_by(opener, Trigger::Click).show(ui, |ui, _| {
         for &(id, _, mode, label) in VIEW_MODES {
-            let row = MenuItem::new(crate::i18n::tr(label).replace('&', "&&")).id_salt(("view-mode", id)).check(app.ui.view == mode).enabled(enabled);
+            let available = enabled && view_available(app, mode);
+            let row =
+                MenuItem::new(crate::i18n::tr(label).replace('&', "&&")).id_salt(("view-mode", id)).check(app.ui.view == mode).enabled(available);
             let out = row.show(ui);
-            if !measuring(ui) && enabled && out.ran {
-                view = Some(id);
+            if !measuring(ui) {
+                crate::widgets::register_response(format!("menu:view-{id}"), out.response.rect, &out.response);
+                if available && out.ran {
+                    view = Some(id);
+                }
             }
         }
         Divider::horizontal().show(ui);
@@ -557,7 +577,7 @@ fn view_menu(app: &mut LightcraftApp, ui: &mut egui::Ui, opener: &egui::Response
         }
     });
     if let Some(id) = view {
-        let _ = app.run(&format!("view.{id}"), json!({}));
+        switch_view(app, ui, id);
     }
     if let Some((command, params)) = pick {
         let _ = app.run(command, params);

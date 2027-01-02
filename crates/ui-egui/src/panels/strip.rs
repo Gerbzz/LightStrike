@@ -18,7 +18,7 @@ const GAP: f32 = 6.0;
 /// Keep one definition of the actual Panel frame for drawing and its intrinsic reservation.
 fn panel_frame(t: &Tokens) -> egui::Frame {
     egui::Frame::NONE
-        .fill(t.chrome)
+        .fill(t.panel)
         .inner_margin(egui::Margin::symmetric(0, craft::theme::Space::S8.px() as i8))
         .stroke(egui::Stroke::new(1.0, t.divider))
 }
@@ -192,83 +192,55 @@ fn top_group(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens, has_photo: 
         if response.clicked() {
             run_panel(app, ui, "panel.versions");
         }
-        let response = icon_button(ui, "activity", Icon::Activity, sz, app.ui.right == RightPanel::Activity, true, "History & Activity (Y)");
+        let response = icon_button(ui, "activity", Icon::Activity, sz, app.ui.right == RightPanel::Activity, true, "History");
         panel_menu(app, ui, &response, Panel::Tools);
         if response.clicked() {
             run_panel(app, ui, "panel.activity");
         }
         let more = icon_button(ui, "more", Icon::More, sz, false, true, "More tools & actions");
-        more_tools_menu(app, ui, &more.response, has_photo);
+        more_tools_menu(app, ui, &more.response);
     });
 }
 
-/// Overflow menu opened by the right tool rail's `…` (`icon:more`) button: photo edit actions,
-/// layout reset, Settings, Keyboard Shortcuts, and About.
-fn more_tools_menu(app: &mut LightcraftApp, ui: &mut egui::Ui, anchor: &egui::Response, has_photo: bool) {
-    use craft::ui::contract::{Bind, Props as _, Show as _, ShowContainer as _, Trigger};
-    use craft::ui::menu::{Menu, MenuItem};
+/// Keep the editing actions together at the top of the rail's More menu. Each row uses
+/// the same translated command, shortcut, checkmark and target policy as the main menu.
+const MORE_GROUPS: &[&[&str]] = &[
+    &["develop.copy", "dialog.copySettings", "develop.paste", "dialog.pasteSettings"],
+    &["develop.reset", "photo.convertNegative", "dialog.cull"],
+    &["view.showOriginal", "view.histogram", "view.soloSections", "ui.dock.reset"],
+    &["app.settings", "app.shortcuts", "app.about"],
+];
 
-    let pass = ui.ctx().cumulative_pass_nr();
-    let key = anchor.id.with("more-tools-menu-open");
-    let mut open = ui
-        .data(|data| data.get_temp::<(u64, bool)>(key))
-        .filter(|(last, _)| *last == pass || last.saturating_add(1) == pass)
-        .is_some_and(|(_, open)| open);
-    if ui.is_enabled() && craft::ui::contract::clicked(anchor) {
-        open = !open;
+fn more_tools_menu(app: &mut LightcraftApp, ui: &mut egui::Ui, anchor: &egui::Response) {
+    use crate::menubar;
+    use craft::ui::contract::{Props as _, Show as _, ShowContainer as _, Trigger};
+    use craft::ui::menu::Menu;
+
+    if ui.is_sizing_pass() || craft::ui::runtime::measure::active(ui.ctx()) {
+        return;
     }
+    let mac = ui.ctx().os() == egui::os::OperatingSystem::Mac;
     let enabled = ui.is_enabled();
-    let mut run_cmd: Option<&str> = None;
-    let shown = Menu::new(crate::i18n::tr("More tools & actions").to_owned())
-        .id_salt("tool-strip-more-menu")
-        .opened_by(anchor, Trigger::Manual)
-        .open(Bind::bound(&mut open))
-        .show(ui, |ui, _| {
-            let live = !ui.is_sizing_pass() && !craft::ui::runtime::measure::active(ui.ctx());
-            for (id, label, can) in [
-                ("dialog.copySettings", "Choose Edit Settings to Copy…", has_photo),
-                ("dialog.pasteSettings", "Paste Selected Settings…", has_photo && app.session.clipboard.is_some()),
-                ("photo.convertNegative", "Convert Negative", has_photo),
-                ("dialog.cull", "Assisted Culling…", !app.session.catalog.is_empty()),
-            ] {
-                let row = MenuItem::new(crate::i18n::tr(label).to_owned()).id_salt(("more-tool", id)).enabled(enabled && can).show(ui);
-                if live {
-                    crate::widgets::register_response(format!("menu:more-{id}"), row.response.rect, &row.response);
-                    if row.ran {
-                        run_cmd = Some(id);
-                    }
+    let mut run_cmd = None;
+    Menu::new(crate::i18n::tr("More tools & actions")).id_salt("tool-strip-more-menu").opened_by(anchor, Trigger::Click).show(ui, |ui, _| {
+        let mut entries = crate::menus::menu_entries(app);
+        for (index, group) in MORE_GROUPS.iter().enumerate() {
+            if index > 0 {
+                craft::ui::display::Divider::horizontal().show(ui);
+            }
+            for &cmd in *group {
+                let Some(entry) = entries.iter_mut().find(|e| e.id == cmd) else { continue };
+                entry.enabled &= enabled;
+                if menubar::item_ui(ui, &menubar::node(app, entry), mac, format!("menu:more-{cmd}")) {
+                    run_cmd = Some(cmd);
                 }
             }
-            craft::ui::display::Divider::horizontal().show(ui);
-            for (id, label) in [
-                ("ui.dock.reset", "Reset Panel Layout"),
-                ("app.settings", "Settings…"),
-                ("app.shortcuts", "Keyboard Shortcuts"),
-                ("app.about", "About LightStrike"),
-            ] {
-                let row = MenuItem::new(crate::i18n::tr(label).to_owned()).id_salt(("more-tool", id)).enabled(enabled).show(ui);
-                if live {
-                    crate::widgets::register_response(format!("menu:more-{id}"), row.response.rect, &row.response);
-                    if row.ran {
-                        run_cmd = Some(id);
-                    }
-                }
-            }
-        });
-    if !ui.is_sizing_pass() && !craft::ui::runtime::measure::active(ui.ctx()) {
-        let keep = open && shown.output.closed.is_none();
-        ui.data_mut(|data| {
-            if keep {
-                data.insert_temp(key, (pass, true));
-            } else {
-                data.remove::<(u64, bool)>(key);
-            }
-        });
-        if let Some(cmd) = run_cmd
-            && let Err(error) = app.run(cmd, json!({}))
-        {
-            app.toast_error(ui.ctx(), error);
         }
+    });
+    if let Some(cmd) = run_cmd
+        && let Err(error) = menubar::run_item(app, cmd, json!({}))
+    {
+        app.toast_error(ui.ctx(), error);
     }
 }
 

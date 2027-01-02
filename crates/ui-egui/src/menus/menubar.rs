@@ -213,11 +213,6 @@ const LAYOUT: &[(&str, &[&str])] = &[
             "edit.undo",
             "edit.redo",
             "---",
-            "develop.copy",
-            "dialog.copySettings",
-            "develop.paste",
-            "dialog.pasteSettings",
-            "develop.pastePrevious",
             "develop.sync",
             "develop.autoSync",
             "---",
@@ -282,8 +277,13 @@ const LAYOUT: &[(&str, &[&str])] = &[
     (
         "Photo",
         &[
-            "@Edit In",
+            "develop.copy",
+            "dialog.copySettings",
+            "develop.paste",
+            "dialog.pasteSettings",
+            "develop.pastePrevious",
             "---",
+            "@Edit In",
             "@Add to Album",
             "photo.addToLibrary",
             "---",
@@ -294,11 +294,7 @@ const LAYOUT: &[(&str, &[&str])] = &[
             "dialog.cull",
             "library.findSimilar",
             "---",
-            "photo.rotateLeft",
-            "photo.rotateRight",
-            "photo.flipHorizontal",
-            "photo.flipVertical",
-            "---",
+            "@Orientation",
             "version.create",
             "photo.virtualCopy",
             "photo.duplicate",
@@ -306,13 +302,9 @@ const LAYOUT: &[(&str, &[&str])] = &[
             "@Photo Merge",
             "photo.convertToDng",
             "---",
-            "develop.auto",
-            "develop.autoFix",
-            "develop.treatment",
+            "@Develop",
             "photo.convertNegative",
             "develop.reset",
-            "develop.matchExposure",
-            "develop.updateProcess",
             "dialog.createPreset",
             "---",
             "@Metadata",
@@ -413,6 +405,8 @@ const SUBMENUS: &[(&str, &str, &[&str])] = &[
         ],
     ),
     ("View", "Mask Overlay", &["view.maskEffects", "---", "view.maskOverlay", "view.maskOverlayAll", "view.maskPins", "---", "*"]),
+    ("Photo", "Orientation", &["photo.rotateLeft", "photo.rotateRight", "---", "photo.flipHorizontal", "photo.flipVertical"]),
+    ("Photo", "Develop", &["develop.auto", "develop.autoFix", "develop.treatment", "---", "develop.matchExposure", "develop.updateProcess"]),
     (
         "Photo",
         "Metadata",
@@ -1098,7 +1092,7 @@ pub(crate) fn expanded(app: &LightcraftApp, name: &str) -> Option<Vec<MenuNode>>
 }
 
 /// Resolve a live menu row, including contextual keys and borrowed grid-cycle hints.
-fn node(app: &LightcraftApp, e: &MenuEntry) -> MenuNode {
+pub(crate) fn node(app: &LightcraftApp, e: &MenuEntry) -> MenuNode {
     // Shift+P picks and advances in Library; don't advertise it on Presets in those views.
     let shortcut = if e.id == "panel.presets" && crate::shortcuts::library_grid(app) { None } else { e.shortcut.as_deref() };
     // in an album the Delete key removes from the album (issue #1805), and in Recently Deleted it deletes
@@ -1282,6 +1276,12 @@ pub fn run_item(app: &mut LightcraftApp, id: &str, params: Value) -> Result<Valu
     }
     let was = app.session.active();
     let r = app.run(id, params);
+    if id == "develop.copy"
+        && r.is_ok()
+        && let Some(ctx) = app.tasks.repaint.clone()
+    {
+        app.toast(&ctx, crate::i18n::tr("Edit settings copied"));
+    }
     if culling_cmd && r.is_ok() && app.ui.auto_advance {
         crate::panels::compare::advance(app, was);
     }
@@ -1325,7 +1325,17 @@ pub fn native_command_policy(app: &LightcraftApp, id: &str) -> NativeCommand {
 /// restore, a photo that can't be copied, a Locate Missing File… while another photo's file dialog is open): their
 /// refusal is shown instead of doing nothing.
 fn says_why_it_refused(id: &str) -> bool {
-    matches!(id, "app.export" | "app.exportPrevious" | "app.copyPhoto" | "photo.locate" | "file.backupLibrary" | "file.restoreLibrary")
+    matches!(
+        id,
+        "app.export"
+            | "app.exportPrevious"
+            | "app.copyPhoto"
+            | "photo.locate"
+            | "file.backupLibrary"
+            | "file.restoreLibrary"
+            | "view.compare"
+            | "develop.sync"
+    )
 }
 
 /// Run one command resolved from a native menu event under [`native_command_policy`].
@@ -1492,12 +1502,36 @@ pub fn show_in_window(app: &mut LightcraftApp, ui: &mut egui::Ui, max_width: f32
     used
 }
 
+/// Draw the same command in the menu bar and the tool strip, including its shortcut,
+/// mnemonic escaping, toggle state and automation hit target.
+pub(crate) fn item_ui(ui: &mut egui::Ui, item: &MenuNode, mac: bool, widget_id: String) -> bool {
+    use craft::ui::contract::{Props as _, Show as _};
+    use craft::ui::menu::MenuItem;
+
+    let MenuNode::Item { id, params, label, shortcut, enabled, checked } = item else { return false };
+    let key = MenuNode::key(id, params);
+    let mut row = MenuItem::new(literal(display_item_label(id, params, label))).id_salt(&key).enabled(*enabled);
+    if let Some(on) = checked {
+        row = row.check(*on);
+    }
+    if let Some(sc) = shortcut {
+        row = row.shortcut(shortcut_text(sc, mac));
+    }
+    let out = row.show(ui);
+    if measuring(ui) {
+        return false;
+    }
+    crate::widgets::register_response(widget_id, out.response.rect, &out.response);
+    register_album_item(id, params, &out.response);
+    *enabled && out.ran
+}
+
 /// One level of a menu: its rows, separators and submenu rows. `depth` is 1 for a top-level
 /// menu's rows. The level's visible rect is published as `menu-level:<depth>`.
 fn nodes_ui(ui: &mut egui::Ui, nodes: &[MenuNode], mac: bool, clicked: &Clicked, depth: usize) {
-    use craft::ui::contract::{Props as _, Show as _};
+    use craft::ui::contract::Show as _;
     use craft::ui::display::Divider;
-    use craft::ui::menu::{Menu, MenuItem};
+    use craft::ui::menu::Menu;
 
     for n in nodes {
         match n {
@@ -1512,22 +1546,8 @@ fn nodes_ui(ui: &mut egui::Ui, nodes: &[MenuNode], mac: bool, clicked: &Clicked,
                     crate::widgets::register_response(format!("menusub:{key}"), head.response.rect, &head.response);
                 }
             }
-            MenuNode::Item { id, params, label, shortcut, enabled, checked } => {
-                let key = MenuNode::key(id, params);
-                let mut row = MenuItem::new(literal(display_item_label(id, params, label))).id_salt(&key).enabled(*enabled);
-                if let Some(on) = checked {
-                    row = row.check(*on);
-                }
-                if let Some(sc) = shortcut {
-                    row = row.shortcut(shortcut_text(sc, mac));
-                }
-                let out = row.show(ui);
-                if measuring(ui) {
-                    continue;
-                }
-                crate::widgets::register_response(format!("menuitem:{id}"), out.response.rect, &out.response);
-                register_album_item(id, params, &out.response);
-                if *enabled && out.ran {
+            MenuNode::Item { id, params, .. } => {
+                if item_ui(ui, n, mac, format!("menuitem:{id}")) {
                     *clicked.borrow_mut() = Some((id.clone(), params.clone()));
                 }
             }

@@ -206,7 +206,7 @@ fn paint(ui: &mut egui::Ui, q: Pos2, pane: Rect, content: &Content, announce: bo
     let bounds = pane.intersect(ui.clip_rect());
     let Some(frame) = beside(q, size, bounds) else { return };
     let painter = ui.painter_at(bounds);
-    painter.rect_filled(frame, 6.0, t.chrome);
+    painter.rect_filled(frame, 6.0, t.panel);
     painter.rect_stroke(frame, 6.0, Stroke::new(1.0, t.divider), StrokeKind::Inside);
     let square = Rect::from_min_size(pos2(frame.center().x - GRID / 2.0, frame.top() + PAD), vec2(GRID, GRID));
     if let Content::Sample(s) = content {

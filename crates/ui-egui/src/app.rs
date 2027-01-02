@@ -316,7 +316,15 @@ impl LightcraftApp {
 
     /// The open person page, the way back to it, and the photo it was opened from follow a rename.
     fn follow_renamed_person(&mut self, from: &str, to: &str) {
+        use crate::state::ForwardView;
         let same = |n: &str| n.trim().to_lowercase() == from.trim().to_lowercase();
+        for step in &mut self.ui.nav_forward {
+            if let ForwardView::Person(name) | ForwardView::Detail(Some((Some(name), _))) = step
+                && same(name)
+            {
+                *name = to.to_string();
+            }
+        }
         if self.ui.person_page.as_deref().is_some_and(same) {
             self.ui.person_page = Some(to.to_string());
         }

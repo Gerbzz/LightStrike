@@ -65,8 +65,17 @@ pub(crate) struct Runtime {
 
 #[cfg(all(test, not(target_arch = "wasm32")))]
 impl Runtime {
+    fn enable_test_offers(&mut self) {
+        // Opt in to an injected release without a network check or the user's launcher pins.
+        assert!(self.disabled);
+        self.disabled = false;
+        let no_pins = lightcraft_testkit::manifest_dir(env!("CARGO_MANIFEST_DIR")).join("no-launcher-pins.json");
+        self.updater = Updater::new(&crate::UPDATE_APP, env!("CARGO_PKG_VERSION")).with_pins_path(no_pins);
+    }
+
     /// Tests: show the startup prompt for `release`, as a startup check that found it would.
     pub(crate) fn offer(&mut self, release: craft_update::Release) {
+        self.enable_test_offers();
         self.updater.offer(release);
     }
 }
@@ -482,11 +491,9 @@ mod tests {
         }
     }
 
-    #[test]
     #[cfg(not(target_arch = "wasm32"))]
-    fn startup_prompt_waits_for_the_app_dialog_to_close() {
-        let mut app = LightcraftApp::new(Session::new(), Default::default());
-        let ctx = egui::Context::default();
+    fn offer_startup_prompt(app: &mut LightcraftApp) {
+        app.updates_rt.enable_test_offers();
         let release = craft_update::Release {
             tag: "v99.0.0".into(),
             version: craft_update::parse_version("99.0.0"),
@@ -494,10 +501,15 @@ mod tests {
             html_url: "https://github.com/Gerbzz/LightStrike/releases/tag/v99.0.0".into(),
             ..Default::default()
         };
-        // A missing pins file means stable releases, whatever the launcher on this machine chose.
-        let no_pins = lightcraft_testkit::manifest_dir(env!("CARGO_MANIFEST_DIR")).join("no-launcher-pins.json");
-        app.updates_rt.updater = Updater::new(&crate::UPDATE_APP, env!("CARGO_PKG_VERSION")).with_pins_path(no_pins);
         offer_and_wait(&mut app.updates_rt.updater, release);
+    }
+
+    #[test]
+    #[cfg(not(target_arch = "wasm32"))]
+    fn startup_prompt_waits_for_the_app_dialog_to_close() {
+        let mut app = LightcraftApp::new(Session::new(), Default::default());
+        let ctx = egui::Context::default();
+        offer_startup_prompt(&mut app);
 
         app.ui.dialog = Some(crate::state::Dialog::About);
         let mut blocked = ctx.run_ui(egui::RawInput::default(), |ui| {
@@ -533,16 +545,7 @@ mod tests {
         let mut app = lib.app();
         app.ui.settings.gpu = false;
         app.services.local_places = Some(Vec::new());
-        let no_pins = lightcraft_testkit::manifest_dir(env!("CARGO_MANIFEST_DIR")).join("no-launcher-pins.json");
-        app.updates_rt.updater = Updater::new(&crate::UPDATE_APP, env!("CARGO_PKG_VERSION")).with_pins_path(no_pins);
-        let release = craft_update::Release {
-            tag: "v99.0.0".into(),
-            version: craft_update::parse_version("99.0.0"),
-            name: "LightStrike 99.0.0".into(),
-            html_url: "https://github.com/Gerbzz/LightStrike/releases/tag/v99.0.0".into(),
-            ..Default::default()
-        };
-        offer_and_wait(&mut app.updates_rt.updater, release);
+        offer_startup_prompt(&mut app);
         app.ui.fullscreen = true;
         let mut h = crate::headless::Headless::new(app, [1200.0, 800.0], 1.0);
         for _ in 0..210 {

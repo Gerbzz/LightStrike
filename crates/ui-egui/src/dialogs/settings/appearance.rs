@@ -52,7 +52,7 @@ fn theme_card<V: PartialEq + Copy>(ui: &mut egui::Ui, t: &Tokens, card: ThemeCar
     let ThemeCard { title, active, options, width } = card;
     let margin = egui::Margin::from(craft::ui::runtime::env::Env::of(ui).tokens.space.pad.regular);
     egui::Frame::new()
-        .fill(t.inset)
+        .fill(if ui.visuals().dark_mode { t.panel } else { t.inset })
         .stroke(egui::Stroke::new(1.0, if active { t.accent } else { t.field_border }))
         .corner_radius(6)
         .inner_margin(margin)
@@ -201,18 +201,18 @@ fn theme_preview(ui: &mut egui::Ui, kind: crate::theme::ThemeKind, width: f32) {
     painter.rect_filled(copy, 3.0, p.button);
     // tool strip on the right edge, the first tool (Edit) active
     let strip = Rect::from_min_max(pos2(rect.right() - 12.0, top.bottom()), pos2(rect.right(), bottom.top()));
-    painter.rect_filled(strip, 0.0, p.chrome);
+    painter.rect_filled(strip, 0.0, p.panel);
     painter.line_segment([strip.left_top(), strip.left_bottom()], Stroke::new(1.0, p.divider));
     for i in 0..5 {
         let r = Rect::from_min_size(pos2(strip.left() + 3.0, strip.top() + 4.0 + i as f32 * 9.0), vec2(6.0, 6.0));
         if i == 0 {
             painter.rect_filled(r.expand(1.5), 1.5, p.tool_active);
         }
-        painter.rect_stroke(r, 1.0, Stroke::new(1.0, if i == 0 { p.text } else { p.icon }), StrokeKind::Inside);
+        painter.rect_stroke(r, 1.0, Stroke::new(1.0, if i == 0 { p.accent } else { p.icon }), StrokeKind::Inside);
     }
     // Edit panel: histogram, then labelled sliders
     let panel = Rect::from_min_max(pos2(strip.left() - (rect.width() * 0.27).round(), top.bottom()), pos2(strip.left(), bottom.top()));
-    painter.rect_filled(panel, 0.0, p.chrome);
+    painter.rect_filled(panel, 0.0, p.panel);
     painter.line_segment([panel.left_top(), panel.left_bottom()], Stroke::new(1.0, p.divider));
     let hist = Rect::from_min_size(panel.min + vec2(4.0, 4.0), vec2(panel.width() - 8.0, 14.0));
     painter.rect_filled(hist, 1.0, p.inset);
@@ -270,6 +270,7 @@ fn theme_preview(ui: &mut egui::Ui, kind: crate::theme::ThemeKind, width: f32) {
         Stroke::NONE,
     ));
     painter.rect_filled(Rect::from_min_max(pos2(photo.left(), horizon), photo.max), 0.0, crate::theme::CARD_PHOTO_GROUND);
+    painter.rect_filled(film, 0.0, p.filmstrip);
     painter.line_segment([film.left_top(), film.right_top()], Stroke::new(1.0, p.divider));
     for i in 0..5 {
         let cell = Rect::from_min_size(pos2(film.left() + 4.0 + i as f32 * 17.0, film.top() + 3.0), vec2(15.0, 12.0));

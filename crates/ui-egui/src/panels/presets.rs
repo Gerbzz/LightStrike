@@ -98,7 +98,7 @@ impl AppliedByPhoto {
 pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui) {
     let measuring = craft::ui::runtime::measure::active(ui.ctx());
     let t = Tokens::get(ui.ctx());
-    egui::Frame::NONE.fill(t.chrome).stroke(egui::Stroke::new(1.0, t.divider)).show(ui, |ui| {
+    egui::Frame::NONE.fill(t.panel).stroke(egui::Stroke::new(1.0, t.divider)).show(ui, |ui| {
         ui.spacing_mut().item_spacing.y = 0.0;
         let (hr, _) = ui.allocate_exact_size(vec2(ui.available_width(), 46.0), Sense::hover());
         ui.painter().text(

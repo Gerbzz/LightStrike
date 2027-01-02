@@ -37,10 +37,13 @@ pub fn label_toast_colors(label: lightcraft_catalog::ColorLabel) -> (Color32, Co
 
 #[derive(Clone, Copy, Debug)]
 pub struct Tokens {
-    /// Top bar, side panels, bottom bar, tool strip.
+    /// Window chrome and the top and bottom bars.
     pub chrome: Color32,
-    /// Photo canvas (detail view) and filmstrip.
+    /// Sidebars, cards and the tool rail.
+    pub panel: Color32,
+    /// Photo canvas (detail view).
     pub canvas: Color32,
+    pub filmstrip: Color32,
     /// Grid background behind the cells.
     pub grid_bg: Color32,
     pub cell: Color32,
@@ -89,8 +92,9 @@ pub struct Tokens {
     pub thumb: Color32,
     pub thumb_hover: Color32,
     pub accent: Color32,
+    pub accent_hover: Color32,
+    pub accent_pressed: Color32,
     /// The keyboard focus ring: 3:1 or more against the controls, their hover and pressed fills.
-    /// The accent in the light themes; a lighter blue in the dark ones, where the accent is too dark.
     pub focus: Color32,
     pub star: Color32,
     pub pick: Color32,
@@ -257,12 +261,14 @@ impl Default for Tokens {
     fn default() -> Self {
         Tokens {
             // Spotify pure neutral matte charcoal (R == G == B) + PWDS Strike Orange (#F97316)
-            chrome: Color32::from_rgb(0x18, 0x18, 0x18),
-            canvas: Color32::from_rgb(0x12, 0x12, 0x12),
-            grid_bg: Color32::from_rgb(0x00, 0x00, 0x00),
-            cell: Color32::from_rgb(0x18, 0x18, 0x18),
-            cell_selected: Color32::from_rgb(0x28, 0x28, 0x28),
-            skeleton: Color32::from_rgb(0x24, 0x24, 0x24),
+            chrome: Color32::from_gray(0x12),
+            panel: Color32::from_gray(0x18),
+            canvas: Color32::BLACK,
+            filmstrip: Color32::from_gray(0x18),
+            grid_bg: Color32::BLACK,
+            cell: Color32::from_gray(0x18),
+            cell_selected: Color32::from_gray(0x28),
+            skeleton: Color32::from_gray(0x33),
             ring_active: Color32::from_rgb(0xff, 0xff, 0xff),
             ring_inner: Color32::from_rgb(0x00, 0x00, 0x00),
             ring_selected: Color32::from_rgb(0xb3, 0xb3, 0xb3),
@@ -273,23 +279,24 @@ impl Default for Tokens {
             scope_red: Color32::from_rgb(255, 70, 56),
             scope_green: Color32::from_rgb(52, 224, 84),
             scope_blue: Color32::from_rgb(60, 96, 255),
-            field: Color32::from_rgb(0x12, 0x12, 0x12),
-            field_border: Color32::from_rgb(0x33, 0x33, 0x33),
-            button: Color32::from_rgb(0x24, 0x24, 0x24),
-            button_border: Color32::from_rgb(0x3d, 0x3d, 0x3d),
-            hover: Color32::from_rgb(0x2e, 0x2e, 0x2e),
-            pressed: Color32::from_rgb(0x3e, 0x3e, 0x3e),
-            // Subtle PWDS Strike Orange selection fill (~rgba(249, 115, 22, 0.16) over #181818)
-            tool_active: Color32::from_rgb(0x3c, 0x27, 0x18),
-            text: Color32::from_rgb(0xff, 0xff, 0xff),
-            text_label: Color32::from_rgb(0xb3, 0xb3, 0xb3),
-            text_dim: Color32::from_rgb(0xa0, 0xa0, 0xa0),
+            field: Color32::from_gray(0x24),
+            field_border: Color32::from_gray(0x33),
+            button: Color32::from_gray(0x24),
+            button_border: Color32::from_gray(0x4a),
+            hover: Color32::from_gray(0x28),
+            pressed: Color32::from_gray(0x33),
+            tool_active: Color32::from_gray(0x33),
+            text: Color32::WHITE,
+            text_label: Color32::from_gray(0xb3),
+            text_dim: Color32::from_gray(0x9a),
             text_disabled: Color32::from_rgb(0x72, 0x72, 0x72),
             icon: Color32::from_rgb(0x9a, 0x9a, 0x9a),
             track: Color32::from_rgb(0x52, 0x52, 0x52),
             thumb: Color32::from_rgb(0xb3, 0xb3, 0xb3),
             thumb_hover: Color32::from_rgb(0xff, 0xff, 0xff),
             accent: Color32::from_rgb(0xf9, 0x73, 0x16),
+            accent_hover: Color32::from_rgb(0xfb, 0x92, 0x3c),
+            accent_pressed: Color32::from_rgb(0xea, 0x58, 0x0c),
             focus: Color32::from_rgb(0xfb, 0x92, 0x3c),
             star: Color32::from_rgb(0xd8, 0xd8, 0xd8),
             pick: Color32::from_rgb(0xff, 0xff, 0xff),
@@ -302,7 +309,7 @@ impl Default for Tokens {
             map_badge: Color32::from_rgb(0xea, 0x58, 0x0c),
             map_edge: Color32::from_black_alpha(170),
             map_edge_hover: Color32::WHITE,
-            map_mark_text: Color32::WHITE,
+            map_mark_text: Color32::BLACK,
             map_mark_text_on_light: Color32::BLACK,
             map_selected_bubble: Color32::from_rgb(0xea, 0x58, 0x0c),
             map_credit_text: Color32::from_gray(38),
@@ -316,7 +323,7 @@ impl Default for Tokens {
             photo_shade: Color32::BLACK,
             photo_text: Color32::from_rgb(0xff, 0xff, 0xff),
             photo_text_dim: Color32::from_gray(190),
-            photo_plate: Color32::from_gray(44),
+            photo_plate: Color32::from_gray(0x24),
             photo_accent: Color32::from_rgb(0xfb, 0x92, 0x3c),
             photo_accent_fill: Color32::from_rgb(0xc2, 0x41, 0x0c),
             photo_guide: Color32::from_rgb(255, 196, 40),
@@ -365,23 +372,9 @@ impl Tokens {
         match kind {
             ThemeKind::Charcoal => base,
             ThemeKind::Midnight => Tokens {
-                // Deeper OLED pure-black Spotify matte neutral + PWDS Strike Orange
-                chrome: rgb(0x121212),
-                canvas: rgb(0x000000),
-                grid_bg: rgb(0x000000),
-                cell: rgb(0x121212),
-                cell_selected: rgb(0x242424),
-                skeleton: rgb(0x1c1c1c),
-                divider: rgb(0x242424),
-                inset: rgb(0x1e1e1e),
-                field: rgb(0x0a0a0a),
-                field_border: rgb(0x2e2e2e),
-                button: rgb(0x1e1e1e),
-                button_border: rgb(0x383838),
-                hover: rgb(0x282828),
-                pressed: rgb(0x383838),
-                tool_active: rgb(0x382212),
-                text_dim: rgb(0x9e9e9e),
+                // Midnight extends the black stage through the filmstrip and scopes.
+                filmstrip: Color32::BLACK,
+                scope_plot: Color32::BLACK,
                 ..base
             },
             ThemeKind::Silver => Tokens {
@@ -389,7 +382,9 @@ impl Tokens {
                 ring_inner: rgb(0xffffff),
                 ring_selected: rgb(0x4a4a4a),
                 chrome: rgb(0xe6e6e6),
+                panel: rgb(0xe6e6e6),
                 canvas: rgb(0xcfcfcf),
+                filmstrip: rgb(0xcfcfcf),
                 grid_bg: rgb(0xd9d9d9),
                 cell: rgb(0xcbcbcb),
                 cell_selected: rgb(0xb8b8b8),
@@ -412,6 +407,8 @@ impl Tokens {
                 thumb: rgb(0x5e5e5e),
                 thumb_hover: rgb(0x262626),
                 accent: rgb(0xb03808),
+                accent_hover: rgb(0x9a340a),
+                accent_pressed: rgb(0x7c2d12),
                 focus: rgb(0xb03808),
                 on_accent: Color32::WHITE,
                 star: rgb(0x3a3a3a),
@@ -432,7 +429,9 @@ impl Tokens {
                 ring_inner: rgb(0xffffff),
                 ring_selected: rgb(0x4a4a4a),
                 chrome: rgb(0xfafafa),
+                panel: rgb(0xfafafa),
                 canvas: rgb(0xececec),
+                filmstrip: rgb(0xececec),
                 grid_bg: rgb(0xf2f2f2),
                 cell: rgb(0xe8e8e8),
                 cell_selected: rgb(0xd2d2d2),
@@ -455,6 +454,8 @@ impl Tokens {
                 thumb: rgb(0x606060),
                 thumb_hover: rgb(0x202020),
                 accent: rgb(0xc2410c),
+                accent_hover: rgb(0x9a340a),
+                accent_pressed: rgb(0x7c2d12),
                 focus: rgb(0xc2410c),
                 on_accent: Color32::WHITE,
                 star: rgb(0x3a3a3a),
@@ -471,6 +472,11 @@ impl Tokens {
                 ..base
             },
         }
+    }
+
+    /// #9a on #33 measures 4.49:1. Use the brighter label ink for secondary text on active rows.
+    pub fn active_caption(&self) -> Color32 {
+        if self.tool_active == self.pressed { self.text_label } else { self.text_dim }
     }
 
     /// [`Tokens::photo_mark`] at `alpha` (what `Color32::from_white_alpha` gave).
@@ -825,23 +831,20 @@ fn build_framework_theme(kind: ThemeKind) -> Option<craft::theme::ThemeDef> {
     theme.seeds.accent = Rgba::from(t.accent);
     theme.seeds.status.info = Rgba::from(t.accent);
     theme.variants = if dark { Variants::DarkOnly } else { Variants::LightOnly };
-    let (accent_hover, accent_pressed, accent_text, text_selection) = if dark {
-        (
-            Color32::from_rgb(0xfb, 0x92, 0x3c),
-            Color32::from_rgb(0xea, 0x58, 0x0c),
-            Color32::from_rgb(0xfb, 0x92, 0x3c),
-            Color32::from_rgba_unmultiplied(0xf9, 0x73, 0x16, 60),
-        )
+    let (accent_text, text_selection) = if dark {
+        (t.accent_hover, Color32::from_rgba_unmultiplied(0xf9, 0x73, 0x16, 60))
     } else {
-        (Color32::from_rgb(0x9a, 0x34, 0x0a), Color32::from_rgb(0x7c, 0x2d, 0x12), t.accent, Color32::from_rgba_unmultiplied(0xc2, 0x41, 0x0c, 48))
+        (t.accent, Color32::from_rgba_unmultiplied(0xc2, 0x41, 0x0c, 48))
     };
-    let dock_strip = if dark { t.canvas } else { t.inset };
+    let dock_strip = if dark { t.chrome } else { t.inset };
     let pins = if dark { &mut theme.pins.dark } else { &mut theme.pins.light };
     for (token, color) in [
-        // The dock's tab strip sits a shade darker than panels so the active tab joins its panel.
+        // The dock strip sits a shade below the panel body.
         (C::SurfaceBackground, dock_strip),
         (C::SurfaceChrome, t.chrome),
-        (C::SurfacePanel, t.chrome),
+        // Craft uses this role for popups, dialogs and raised dock tabs. The Library,
+        // tools, filmstrip and side rails paint their own panel backgrounds.
+        (C::SurfacePanel, if dark { t.inset } else { t.panel }),
         (C::SurfaceRaised, t.inset),
         (C::SurfaceCanvas, t.canvas),
         (C::SurfaceSunken, t.field),
@@ -863,11 +866,11 @@ fn build_framework_theme(kind: ThemeKind) -> Option<craft::theme::ThemeDef> {
         (C::StateSelectedHover, t.hover),
         (C::StateTextSelection, text_selection),
         (C::AccentSolid, t.accent),
-        (C::AccentHover, accent_hover),
-        (C::AccentPressed, accent_pressed),
+        (C::AccentHover, t.accent_hover),
+        (C::AccentPressed, t.accent_pressed),
         (C::AccentStrong, t.accent),
-        (C::AccentStrongHover, accent_hover),
-        (C::AccentStrongPressed, accent_pressed),
+        (C::AccentStrongHover, t.accent_hover),
+        (C::AccentStrongPressed, t.accent_pressed),
         (C::AccentSoft, t.tool_active),
         (C::AccentBorder, t.accent),
         (C::AccentText, accent_text),
@@ -933,8 +936,9 @@ pub fn apply_kind(ctx: &egui::Context, kind: ThemeKind) {
     });
     let dark = kind.is_dark();
     let mut v = if dark { Visuals::dark() } else { Visuals::light() };
-    v.panel_fill = t.chrome;
-    v.window_fill = t.chrome;
+    v.panel_fill = t.panel;
+    v.window_fill = if dark { t.inset } else { t.panel };
+    v.hyperlink_color = t.accent;
     v.extreme_bg_color = t.field;
     v.faint_bg_color = t.inset;
     v.window_stroke = Stroke::new(1.0, t.button_border);
@@ -948,13 +952,9 @@ pub fn apply_kind(ctx: &egui::Context, kind: ThemeKind) {
     v.window_shadow = egui::epaint::Shadow { offset: [0, 8], blur: 30, spread: 0, color: Color32::from_black_alpha(window) };
     let w = &mut v.widgets;
     // Each widget state's fills, radius and foreground; the borders follow below.
-    for (widget, fill) in [
-        (&mut w.noninteractive, t.chrome),
-        (&mut w.inactive, t.button),
-        (&mut w.hovered, t.hover),
-        (&mut w.active, t.pressed),
-        (&mut w.open, t.hover),
-    ] {
+    for (widget, fill) in
+        [(&mut w.noninteractive, t.panel), (&mut w.inactive, t.button), (&mut w.hovered, t.hover), (&mut w.active, t.pressed), (&mut w.open, t.hover)]
+    {
         widget.bg_fill = fill;
         widget.weak_bg_fill = fill;
         widget.corner_radius = CornerRadius::same(4);
@@ -962,6 +962,9 @@ pub fn apply_kind(ctx: &egui::Context, kind: ThemeKind) {
     }
     w.noninteractive.bg_stroke = Stroke::new(1.0, t.divider);
     w.inactive.bg_stroke = Stroke::new(1.0, t.button_border);
+    w.hovered.bg_stroke = Stroke::new(1.0, t.field_border);
+    w.active.bg_stroke = Stroke::new(1.0, t.button_border);
+    w.open.bg_stroke = Stroke::new(1.0, t.button_border);
     ctx.set_visuals_of(egui::Theme::Dark, v.clone());
     ctx.set_visuals_of(egui::Theme::Light, v);
     ctx.set_theme(if dark { egui::Theme::Dark } else { egui::Theme::Light });
@@ -1014,12 +1017,12 @@ mod tests {
             }
             // the filmstrip's rings sit on the strip: plain, label-tinted or hovered
             let hover_fill = t.cell_selected.gamma_multiply(0.6);
-            let hovered = t.canvas.blend(hover_fill);
-            let mut strip = vec![("strip", t.canvas), ("hovered strip cell", hovered)];
+            let hovered = t.filmstrip.blend(hover_fill);
+            let mut strip = vec![("strip", t.filmstrip), ("hovered strip cell", hovered), ("canvas", t.canvas)];
             for label in lightcraft_catalog::ColorLabel::ALL {
-                strip.push(("labelled strip cell", label_background(t.canvas, Some(label), true)));
+                strip.push(("labelled strip cell", label_background(t.filmstrip, Some(label), true)));
                 // the label tint over the hover fill, as the filmstrip paints a hovered, labelled cell
-                strip.push(("hovered labelled strip cell", t.canvas.blend(label_background(hover_fill, Some(label), true))));
+                strip.push(("hovered labelled strip cell", t.filmstrip.blend(label_background(hover_fill, Some(label), true))));
             }
             for (what, surface) in strip {
                 for (ring, color) in [("active", t.ring_active), ("selected", t.ring_selected)] {
@@ -1057,19 +1060,25 @@ mod tests {
             let t = Tokens::for_kind(kind);
             let surfaces = [
                 ("chrome", t.chrome),
+                ("panel", t.panel),
+                ("canvas", t.canvas),
+                ("filmstrip", t.filmstrip),
                 ("cell", t.cell),
                 ("inset", t.inset),
                 ("field", t.field),
                 ("button", t.button),
                 ("hover", t.hover),
                 ("selected cell", t.cell_selected),
-                ("active tool", t.tool_active),
             ];
             for (name, ink) in [("text", t.text), ("text_label", t.text_label), ("text_dim", t.text_dim)] {
                 for (what, surface) in surfaces {
                     let ratio = contrast(ink, surface);
                     assert!(ratio >= 4.5, "{kind:?}: {name} on {what}: {ratio:.2}");
                 }
+            }
+            for (name, ink) in [("text", t.text), ("text_label", t.text_label), ("active caption", t.active_caption())] {
+                let ratio = contrast(ink, t.tool_active);
+                assert!(ratio >= 4.5, "{kind:?}: {name} on active tool: {ratio:.2}");
             }
             for (name, ink) in [("text", t.text), ("text_label", t.text_label)] {
                 let ratio = contrast(ink, t.pressed);
@@ -1078,20 +1087,25 @@ mod tests {
         }
     }
 
-    /// #5666: caution and error notices read as text on the chrome, canvas and field, and white on the
-    /// accent reads, in every theme.
+    /// #5666: status text, filled actions and map labels remain legible in every theme.
     #[test]
     fn status_text_and_text_on_accent_are_legible_in_every_theme() {
         for kind in ThemeKind::ALL {
             let t = Tokens::for_kind(kind);
             for (name, ink) in [("caution", t.caution), ("error", t.error)] {
-                for (what, surface) in [("chrome", t.chrome), ("canvas", t.canvas), ("field", t.field)] {
+                for (what, surface) in [("chrome", t.chrome), ("panel", t.panel), ("canvas", t.canvas), ("field", t.field)] {
                     let ratio = contrast(ink, surface);
                     assert!(ratio >= 4.5, "{kind:?}: {name} on {what}: {ratio:.2}");
                 }
             }
-            let ratio = contrast(t.on_accent, t.accent);
-            assert!(ratio >= 4.5, "{kind:?}: on_accent on accent: {ratio:.2}");
+            for fill in [t.accent, t.accent_hover, t.accent_pressed] {
+                let ratio = contrast(t.on_accent, fill);
+                assert!(ratio >= 4.5, "{kind:?}: on_accent on {fill:?}: {ratio:.2}");
+            }
+            for fill in [t.map_pin, t.map_badge, t.map_selected_bubble] {
+                assert!(contrast(t.map_mark_text, fill) >= 4.5, "{kind:?}: map text on {fill:?}");
+            }
+            assert!(contrast(t.map_mark_text_on_light, t.map_pin_selected) >= 4.5);
         }
     }
 
@@ -1109,7 +1123,7 @@ mod tests {
                 ("plot_green", t.plot_green),
                 ("plot_blue", t.plot_blue),
             ] {
-                for (what, surface) in [("canvas", t.canvas), ("field", t.field)] {
+                for (what, surface) in [("canvas", t.canvas), ("panel", t.panel), ("field", t.field)] {
                     let ratio = contrast(ink, surface);
                     assert!(ratio >= 3.0, "{kind:?}: {name} on {what}: {ratio:.2}");
                 }
@@ -1169,6 +1183,13 @@ mod tests {
         assert!(u16::from(CARD_THUMB_BASE[0]) + 8 * 4 <= 255, "the card's five thumbnails stay in range");
     }
 
+    /// The edge is the outermost pixel of the actual control. Dark buttons gain a hairline on
+    /// hover and a brighter one on press. Light buttons rely on the fill alone.
+    fn button_edge(t: &Tokens, state: crate::button::State) -> Color32 {
+        let face = crate::button::look(t, crate::button::Kind::Secondary, state);
+        face.border.or(face.fill).expect("a secondary button has a visible face")
+    }
+
     /// #5667: a control is a clear step off the panel it sits on, in every theme, and the
     /// surfaces layer: dark themes rise from the canvas to the pressed fill; light themes keep
     /// the panel under the canvas and the field above the panel, with its border.
@@ -1177,11 +1198,20 @@ mod tests {
         const STEP: f32 = 1.12;
         for kind in ThemeKind::ALL {
             let t = Tokens::for_kind(kind);
-            let (on_chrome, on_hover) = (contrast(t.button, t.chrome), contrast(t.button, t.hover));
-            assert!(on_chrome >= STEP, "{kind:?}: button off the panel: {on_chrome:.2}");
+            let on_chrome = contrast(t.button, t.chrome);
+            let on_hover = contrast(button_edge(&t, crate::button::State::Idle), button_edge(&t, crate::button::State::Hovered));
+            assert!(on_chrome >= STEP, "{kind:?}: button off chrome: {on_chrome:.2}");
+            assert!(contrast(t.button, t.panel) >= STEP, "{kind:?}: button off the panel");
             assert!(on_hover >= STEP, "{kind:?}: button off hover: {on_hover:.2}");
             if kind.is_dark() {
-                let stack = [("canvas", t.canvas), ("chrome", t.chrome), ("button", t.button), ("hover", t.hover), ("pressed", t.pressed)];
+                let stack = [
+                    ("canvas", t.canvas),
+                    ("chrome", t.chrome),
+                    ("panel", t.panel),
+                    ("button", t.button),
+                    ("hover", t.hover),
+                    ("pressed", t.pressed),
+                ];
                 for pair in stack.windows(2) {
                     let ((below, under), (above, over)) = (pair[0], pair[1]);
                     assert!(lighter(over, under), "{kind:?}: {above} is not lighter than {below}");
@@ -1196,7 +1226,7 @@ mod tests {
     }
 
     /// #5667: the surfaces a control or a row is drawn on stay a visible step off their panel and
-    /// off the control, in every theme: a button on a scope card (the card is a field), the
+    /// off the control, in every theme: a button on a scope card (the card is a panel), the
     /// selected cell (the Library's selected row in the dark themes), and, in the dark themes, the
     /// inset (Library row hover, mask tiles, flyout rows).
     #[test]
@@ -1204,7 +1234,7 @@ mod tests {
         const STEP: f32 = 1.1;
         for kind in ThemeKind::ALL {
             let t = Tokens::for_kind(kind);
-            let on_card = contrast(t.button, t.field);
+            let on_card = contrast(t.button, t.panel);
             assert!(on_card >= STEP, "{kind:?}: a button on a scope card: {on_card:.2}");
             // strips filled with the canvas (filter chips, the preview-only notice) outline their
             // text buttons, because Paper's button fill is within 1.01:1 of its canvas
@@ -1212,9 +1242,12 @@ mod tests {
             assert!(outline >= 1.3, "{kind:?}: the outline of a button on the canvas: {outline:.2}");
             let cell = contrast(t.cell_selected, t.chrome);
             assert!(cell >= STEP, "{kind:?}: the selected cell off the panel: {cell:.2}");
+            assert!(contrast(t.cell_selected, t.panel) >= STEP, "{kind:?}: selected row on panel");
             if kind.is_dark() {
                 let inset = contrast(t.inset, t.chrome);
                 assert!(inset >= STEP, "{kind:?}: the inset off the panel: {inset:.2}");
+                assert!(contrast(t.inset, t.panel) >= STEP, "{kind:?}: inset on panel");
+                assert!(contrast(t.field, t.panel) >= STEP, "{kind:?}: input on panel");
             }
         }
     }
@@ -1224,42 +1257,41 @@ mod tests {
     fn hover_and_pressed_differ_in_every_theme() {
         for kind in ThemeKind::ALL {
             let t = Tokens::for_kind(kind);
-            let ratio = contrast(t.hover, t.pressed);
+            assert_ne!(t.hover, t.pressed);
+            let ratio = contrast(button_edge(&t, crate::button::State::Hovered), button_edge(&t, crate::button::State::Pressed));
             assert!(ratio >= 1.2, "{kind:?}: hover against pressed: {ratio:.2}");
         }
     }
 
-    /// #5667: the active tool is tinted with a hue, where a pressed button is grey, and its
-    /// icon still reads on it, in every theme.
+    /// The active tool uses a coloured glyph. A momentary press has a neutral glyph.
     #[test]
-    fn the_active_tool_is_tinted_not_pressed_in_every_theme() {
+    fn the_active_tool_glyph_has_a_hue_and_reads_in_every_theme() {
         let spread = |c: Color32| c.r().max(c.g()).max(c.b()) - c.r().min(c.g()).min(c.b());
         for kind in ThemeKind::ALL {
             let t = Tokens::for_kind(kind);
-            assert_ne!(t.tool_active, t.pressed, "{kind:?}: the active tool looks pressed");
-            assert!(spread(t.tool_active) >= 16, "{kind:?}: the active tool has no hue: {}", spread(t.tool_active));
+            assert_ne!(t.accent, t.text, "{kind:?}: the active tool looks pressed");
+            assert!(spread(t.accent) >= 16, "{kind:?}: the active tool has no hue");
             assert_eq!(spread(t.pressed), 0, "{kind:?}: the pressed fill is not grey");
-            // the active tool's glyph is painted in `pick`, not `icon`
-            let ratio = contrast(t.pick, t.tool_active);
+            let ratio = contrast(t.accent, t.tool_active);
             assert!(ratio >= 3.0, "{kind:?}: the glyph on the active tool: {ratio:.2}");
         }
     }
 
     /// #5667: the tool strip's glyphs reach 3:1 as they are drawn (the icon on the bare panel at
-    /// rest, the brighter glyph on the translucent hover plate when hovered or pressed), and the
+    /// rest, the brighter glyph on the hover and pressed plates), and the
     /// keyboard focus ring reaches 3:1 on the panel and on a control at rest, hovered and
     /// pressed, in every theme.
     #[test]
     fn icons_and_focus_rings_read_on_every_control_state() {
         for kind in ThemeKind::ALL {
             let t = Tokens::for_kind(kind);
-            // the icon button's plate: clear at rest, the hover fill at 70 % over the panel when hovered or pressed
-            let plate = t.chrome.lerp_to_gamma(t.hover, 0.7);
             let icon = contrast(t.icon, t.chrome);
-            assert!(icon >= 3.0, "{kind:?}: icon on the panel: {icon:.2}");
-            let hovered = contrast(t.text, plate);
+            assert!(icon >= 3.0, "{kind:?}: icon on chrome: {icon:.2}");
+            assert!(contrast(t.icon, t.panel) >= 3.0, "{kind:?}: icon on the panel");
+            let hovered = contrast(t.text, t.hover);
             assert!(hovered >= 3.0, "{kind:?}: hovered glyph on its plate: {hovered:.2}");
-            for (what, surface) in [("panel", t.chrome), ("button", t.button), ("hover", t.hover), ("pressed", t.pressed)] {
+            assert!(contrast(t.text, t.pressed) >= 3.0, "{kind:?}: pressed glyph");
+            for (what, surface) in [("chrome", t.chrome), ("panel", t.panel), ("button", t.button), ("hover", t.hover), ("pressed", t.pressed)] {
                 let ring = contrast(t.focus, surface);
                 assert!(ring >= 3.0, "{kind:?}: focus ring on {what}: {ring:.2}");
             }
@@ -1320,7 +1352,20 @@ mod tests {
             let theme = framework_theme(kind).expect("a framework theme");
             let t = Tokens::for_kind(kind);
             let pins = if kind.is_dark() { &theme.pins.dark } else { &theme.pins.light };
-            for (token, color) in [(ColorToken::SurfacePanel, t.chrome), (ColorToken::TextNormal, t.text), (ColorToken::AccentSolid, t.accent)] {
+            for (token, color) in [
+                (ColorToken::SurfaceChrome, t.chrome),
+                (ColorToken::SurfacePanel, if kind.is_dark() { t.inset } else { t.panel }),
+                (ColorToken::SurfaceCanvas, t.canvas),
+                (ColorToken::SurfaceSunken, t.field),
+                (ColorToken::SurfaceRaised, t.inset),
+                (ColorToken::StateHover, t.hover),
+                (ColorToken::StatePressed, t.pressed),
+                (ColorToken::TextNormal, t.text),
+                (ColorToken::TextOnAccent, t.on_accent),
+                (ColorToken::AccentSolid, t.accent),
+                (ColorToken::AccentHover, t.accent_hover),
+                (ColorToken::AccentPressed, t.accent_pressed),
+            ] {
                 assert_eq!(pins.get(token), Some(Rgba::from(color)), "{kind:?}: {}", token.path());
             }
             assert_eq!(pins.get(ColorToken::SurfaceScrim).map(Rgba::a), Some(SCRIM_ALPHA), "{kind:?}: one dim behind every dialog");
@@ -1880,41 +1925,50 @@ mod tests {
 
     #[test]
     fn dark_themes_use_spotify_neutral_surfaces_and_strike_orange_accent() {
-        let charcoal = Tokens::for_kind(ThemeKind::Charcoal);
-        assert_eq!(charcoal.grid_bg, Color32::from_rgb(0x00, 0x00, 0x00));
-        assert_eq!(charcoal.canvas, Color32::from_rgb(0x12, 0x12, 0x12));
-        assert_eq!(charcoal.chrome, Color32::from_rgb(0x18, 0x18, 0x18));
-        assert_eq!(charcoal.inset, Color32::from_rgb(0x24, 0x24, 0x24));
-        assert_eq!(charcoal.cell_selected, Color32::from_rgb(0x28, 0x28, 0x28));
-        assert_eq!(charcoal.accent, Color32::from_rgb(0xF9, 0x73, 0x16));
-        assert_eq!(charcoal.focus, Color32::from_rgb(0xFB, 0x92, 0x3C));
-        assert_eq!(charcoal.on_accent, Color32::from_rgb(0x00, 0x00, 0x00));
+        use crate::button::{Kind, State, look};
         for kind in [ThemeKind::Charcoal, ThemeKind::Midnight] {
             let t = Tokens::for_kind(kind);
-            for (name, c) in [
-                ("grid_bg", t.grid_bg),
-                ("canvas", t.canvas),
-                ("chrome", t.chrome),
-                ("cell", t.cell),
-                ("inset", t.inset),
-                ("field", t.field),
-                ("button", t.button),
-                ("hover", t.hover),
-                ("pressed", t.pressed),
-                ("divider", t.divider),
-                ("field_border", t.field_border),
-                ("button_border", t.button_border),
+            for (name, actual, grey) in [
+                ("grid_bg", t.grid_bg, 0),
+                ("canvas", t.canvas, 0),
+                ("chrome", t.chrome, 0x12),
+                ("panel", t.panel, 0x18),
+                ("filmstrip", t.filmstrip, if kind == ThemeKind::Midnight { 0 } else { 0x18 }),
+                ("cell", t.cell, 0x18),
+                ("cell_selected", t.cell_selected, 0x28),
+                ("skeleton", t.skeleton, 0x33),
+                ("inset", t.inset, 0x24),
+                ("field", t.field, 0x24),
+                ("button", t.button, 0x24),
+                ("hover", t.hover, 0x28),
+                ("pressed", t.pressed, 0x33),
+                ("tool_active", t.tool_active, 0x33),
+                ("divider", t.divider, 0x2a),
+                ("field_border", t.field_border, 0x33),
+                ("button_border", t.button_border, 0x4a),
+                ("text", t.text, 0xff),
+                ("text_label", t.text_label, 0xb3),
+                ("text_dim", t.text_dim, 0x9a),
             ] {
-                assert!(
-                    c.r() == c.g() && c.g() == c.b(),
-                    "{kind:?}.{name} must be pure neutral charcoal (R==G==B), got ({}, {}, {})",
-                    c.r(),
-                    c.g(),
-                    c.b()
-                );
+                assert_eq!(actual, Color32::from_gray(grey), "{kind:?}.{name}");
             }
             assert_eq!(t.accent, Color32::from_rgb(0xF9, 0x73, 0x16), "{kind:?} uses PWDS Strike Orange");
+            assert_eq!(t.accent_hover, Color32::from_rgb(0xfb, 0x92, 0x3c));
+            assert_eq!(t.accent_pressed, Color32::from_rgb(0xea, 0x58, 0x0c));
+            assert_eq!(t.focus, t.accent_hover);
             assert_eq!(t.on_accent, Color32::BLACK, "{kind:?} uses pure black ink on Strike Orange");
+            for (state, primary, neutral, edge) in [
+                (State::Idle, t.accent, t.button, None),
+                (State::Hovered, t.accent_hover, t.hover, Some(t.field_border)),
+                (State::Pressed, t.accent_pressed, t.pressed, Some(t.button_border)),
+            ] {
+                let action = look(&t, Kind::Primary, state);
+                assert_eq!(action.fill, Some(primary));
+                assert_eq!(action.content, Color32::BLACK);
+                let secondary = look(&t, Kind::Secondary, state);
+                assert_eq!(secondary.fill, Some(neutral));
+                assert_eq!(secondary.border, edge);
+            }
         }
     }
 }

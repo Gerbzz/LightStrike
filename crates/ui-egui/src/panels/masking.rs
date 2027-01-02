@@ -122,8 +122,9 @@ fn kind_label(s: &MaskShape) -> (&'static str, Icon) {
 
 const TILE: f32 = 52.0;
 const TILE_GAP: f32 = 4.0;
-/// Room left and right of a tile's label.
-const TILE_PAD: f32 = 2.0;
+/// Keep two points clear of the painted glyphs. Layout measures advances, so allow
+/// an extra point for glyph overhang and rounding at different display scales.
+const TILE_PAD: f32 = 3.0;
 
 /// Columns, tile width and label size of the Create New Mask grid in `width`, `label(size)` being
 /// the widest label at a font size: four tiles of up to 52 pt (at least 48), else three, else two —
@@ -460,7 +461,7 @@ fn mask_row(
         return;
     }
     let (_, r) = ui.allocate_space(vec2(ui.available_width(), 30.0));
-    let plate = if sel { Fill::new(t.tool_active, t.tool_active, 4.0) } else { Fill::new(t.chrome, t.hover.gamma_multiply(0.7), 4.0) };
+    let plate = if sel { Fill::new(t.tool_active, t.tool_active, 4.0) } else { Fill::new(t.panel, t.hover, 4.0) };
     let label = if not_applied.is_some() { crate::i18n::tr_format!("{name} (adjustments not applied)", name = m.name) } else { m.name.clone() };
     let resp = Hit::new(&format!("mask:{}", m.id), label).fill(plate).selected(sel).show_at(ui, r);
     let icon = m.components.first().map(|c| kind_label(&c.shape).1).unwrap_or(Icon::Mask);
@@ -491,7 +492,13 @@ fn mask_row(
         name_right = mark.left() - 4.0;
     }
     // a long name is cut short (with …) before the buttons, the full name on hover
-    let color = if m.visible { t.text } else { t.text_disabled };
+    let color = if m.visible {
+        t.text
+    } else if sel {
+        t.active_caption()
+    } else {
+        t.text_dim
+    };
     let g = one_line(ui.painter(), &m.name, Tokens::role(ui, TypeRole::Body), color, (name_right - (r.left() + 32.0)).max(0.0));
     let elided = g.elided;
     let at = pos2(r.left() + 32.0, r.center().y - g.size().y / 2.0);
@@ -2503,14 +2510,19 @@ mod tests {
     fn tile_labels_get_the_room_they_need() {
         let short = |size: f32| size * 4.0; // "Luminance"-ish: 42 pt at 10.5
         let long = |size: f32| size * 5.6; // "Background"/"Hintergrund": 59 pt at 10.5, 53 at 9.5
-        assert_eq!(tile_layout(224.0, short), (4, 51.0, 10.5));
+        assert_eq!(tile_layout(224.0, short), (4, 52.0, 10.5));
+        assert_eq!(tile_layout(216.0, short), (4, 51.0, 10.5));
         // too wide for four at either size: three tiles, wider than 52 so the label fits
         let (n, w, size) = tile_layout(224.0, long);
         assert_eq!((n, size), (3, 10.5));
         assert!(w >= long(10.5) + 2.0 * TILE_PAD && w <= (224.0 - 2.0 * TILE_GAP) / 3.0, "{w}");
         // a smaller label keeps a column: 9.5 pt fits where 10.5 doesn't
-        let mid = |size: f32| size * 4.6; // 48.3 at 10.5, 43.7 at 9.5
-        assert_eq!(tile_layout(224.0, mid), (4, 51.0, 9.5));
+        let mid = |size: f32| size * 4.4; // 46.2 at 10.5, 41.8 at 9.5
+        // With three 4 pt gaps, four 53 pt labels fit exactly at 224 pt. One point
+        // narrower must step down the font without losing the fourth column.
+        assert_eq!(tile_layout(224.0, mid), (4, 53.0, 10.5));
+        assert_eq!(tile_layout(223.0, mid), (4, 52.0, 9.5));
+        assert_eq!(tile_layout(216.0, mid), (4, 51.0, 9.5));
         // a wide panel: tiles stay 52 pt (or as wide as the label)
         assert_eq!(tile_layout(474.0, short).0, 4);
         assert_eq!(tile_layout(474.0, short).1, TILE);

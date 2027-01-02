@@ -373,6 +373,14 @@ pub enum PickedAspect {
     Builtin(String),
 }
 
+/// A forward step must restore where a photo was opened, including the unnamed faces page.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ForwardView {
+    Person(String),
+    Detail(Option<(Option<String>, u64)>),
+    Comparison(ViewMode),
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct UiState {
@@ -616,7 +624,7 @@ pub struct UiState {
     pub last_person: Option<String>,
     /// Views left via `view.back` (`<`), restored by `view.forward` (`>`).
     #[serde(skip)]
-    pub nav_forward: Vec<(ViewMode, Option<String>)>,
+    pub nav_forward: Vec<ForwardView>,
     /// Assisted Culling's burst settings last confirmed (gap in seconds, similarity), for this
     /// session; `None` until the dialog is first confirmed (then 10 s, 0.93).
     #[serde(skip)]
@@ -972,6 +980,17 @@ impl UiState {
     /// The grid to go to: the one on show, or else the one last on show.
     pub fn grid(&self) -> ViewMode {
         if self.view.is_grid() { self.view } else { self.last_grid }
+    }
+
+    /// Back dismisses a transient tool first, then walks a detail or person view back to its source.
+    pub(crate) fn can_go_back(&self) -> bool {
+        self.dialog.is_some()
+            || self.lights_out != LightsOut::On
+            || self.keyword_painter.is_some()
+            || self.fullscreen
+            || !self.tool.is_empty()
+            || matches!(self.view, ViewMode::Detail | ViewMode::Compare | ViewMode::Survey | ViewMode::Reference)
+            || (self.view == ViewMode::People && self.person_page.is_some())
     }
 
     /// Notes the grid on show, for [`UiState::grid`].

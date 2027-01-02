@@ -332,6 +332,38 @@ fn selected_face_and_raw_user_label_are_preserved_in_each_app_theme() {
 }
 
 #[test]
+fn dark_dense_controls_paint_distinct_hover_and_press_edges() {
+    use crate::button::contrast;
+    use crate::theme::ThemeKind;
+
+    for kind in [ThemeKind::Charcoal, ThemeKind::Midnight] {
+        let mut frames = Frames::new();
+        crate::theme::apply_kind(&frames.ctx, kind);
+        let t = Tokens::get(&frames.ctx);
+        let draw = |ui: &mut Ui| drop(text_button(ui, "edgeProbe", "Reset", false));
+        frames.settle(draw);
+        let rect = frames.rect("button:edgeProbe");
+        let mut face = |events, fill, border| {
+            frames.frame(events, draw);
+            // Wait for the SDK's interaction transition to finish.
+            for _ in 0..20 {
+                frames.settle(draw);
+            }
+            let mut shapes = vec![];
+            for clipped in &frames.shapes {
+                rect_shapes(&clipped.shape, &mut shapes);
+            }
+            assert!(shapes.iter().any(|r| r.rect == rect && r.fill == fill), "{kind:?}: missing {fill:?} fill");
+            assert!(shapes.iter().any(|r| r.rect == rect && r.stroke.width == 1.0 && r.stroke.color == border), "{kind:?}: missing {border:?} edge");
+        };
+        face(vec![Event::PointerMoved(rect.center())], t.hover, t.field_border);
+        face(vec![pointer(rect.center(), PointerButton::Primary, true)], t.pressed, t.button_border);
+        assert!(contrast(t.button, t.field_border) >= 1.12);
+        assert!(contrast(t.field_border, t.button_border) >= 1.2);
+    }
+}
+
+#[test]
 fn quiet_button_has_no_fill_until_hovered_keeps_its_focus_ring_and_a_selected_one_is_filled() {
     let id = "button:quietProbe";
     for kind in crate::theme::ThemeKind::ALL {

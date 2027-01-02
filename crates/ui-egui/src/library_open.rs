@@ -123,7 +123,7 @@ pub fn show(app: &mut LightcraftApp, ctx: &egui::Context) {
             (all.width() - 80.0).clamp(200.0, 720.0),
         );
         let r = egui::Rect::from_center_size(all.center(), egui::vec2(galley.size().x + 48.0, galley.size().y + 32.0));
-        p.rect_filled(r, 8.0, t.chrome);
+        p.rect_filled(r, 8.0, t.panel);
         p.rect_stroke(r, 8.0, egui::Stroke::new(1.0, t.divider), egui::StrokeKind::Inside);
         p.galley(r.center() - galley.size() / 2.0, galley, t.text);
         crate::widgets::register(ui, "libraryOpening", r);

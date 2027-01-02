@@ -85,12 +85,13 @@ fn nav_buttons(app: &mut LightcraftApp, ui: &mut egui::Ui, search_left: f32) {
             app.toast_error(ui.ctx(), error);
         }
         ui.add_space(gap.item);
-        if icon_button(ui, "back", Icon::Back, vec2(30.0, 30.0), false, true, crate::i18n::tr("Back")).clicked() {
-            let _ = app.run("view.back", json!({}));
-        }
-        let can_forward = !app.ui.nav_forward.is_empty();
-        if icon_button(ui, "forward", Icon::Forward, vec2(30.0, 30.0), false, can_forward, crate::i18n::tr("Forward")).clicked() {
-            let _ = app.run("view.forward", json!({}));
+        for (id, icon, command, tip) in [("back", Icon::Back, "view.back", "Back"), ("forward", Icon::Forward, "view.forward", "Forward")] {
+            let enabled = crate::menus::ui_enabled(app, command);
+            if icon_button(ui, id, icon, vec2(30.0, 30.0), false, enabled, crate::i18n::tr(tip)).clicked()
+                && let Err(error) = app.run(command, json!({}))
+            {
+                app.toast_error(ui.ctx(), error);
+            }
         }
         if !app.native_menu {
             // no native menu bar (web, Windows, Linux): menus in the top bar
@@ -152,7 +153,7 @@ fn filter_button(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens, sr: Rec
     };
     let accent = if filtering { Some(t.accent) } else { None };
     let (fresp, live) =
-        bar_icon(ui, fr, ("top", "filter"), "icon:filter", Icon::Filter, 16, accent.unwrap_or(t.icon), accent.unwrap_or(t.text), &tip);
+        bar_icon(ui, fr, ("top", "filter"), "icon:filter", Icon::Filter, 16, accent.unwrap_or(t.icon), accent.unwrap_or(t.text), &tip, true);
     if live && active > 0 {
         let c = fr.right_top() + vec2(-3.0, 8.0);
         ui.painter().circle_filled(c, 7.0, t.accent);
@@ -178,6 +179,7 @@ fn bar_icon(
     rest: egui::Color32,
     hover: egui::Color32,
     tip: &str,
+    enabled: bool,
 ) -> (Option<egui::Response>, bool) {
     use craft::ui::buttons::IconButton;
     use craft::ui::contract::{Props as _, Show as _};
@@ -189,7 +191,7 @@ fn bar_icon(
     // egui resolves hover from the prior pass's geometry before drawing this pass.
     let hovered = ui.ctx().read_response(id).is_some_and(|r| r.hovered());
     let glyph = BarGlyph { icon, ink: if hovered { hover } else { rest }, side };
-    let mut button = IconButton::new(IconSpec::glyph(&glyph)).id(id).label(label.to_owned());
+    let mut button = IconButton::new(IconSpec::glyph(&glyph)).id(id).label(label.to_owned()).enabled(enabled);
     if !tip.is_empty() {
         button = button.tooltip(tip.to_owned());
     }
@@ -240,8 +242,15 @@ fn right_icons(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens, full: Rec
             continue;
         }
         let r = Rect::from_center_size(pos2(x, full.center().y), vec2(28.0, 28.0));
-        let (rest, hover) = if warn { (t.caution, t.caution) } else { (t.icon, t.text) };
-        let (resp, live) = bar_icon(ui, r, ("top", id), &format!("icon:{id}"), icon, 18, rest, hover, tip);
+        let enabled = crate::menus::ui_enabled(app, cmd);
+        let (rest, hover) = if !enabled {
+            (t.text_disabled, t.text_disabled)
+        } else if warn {
+            (t.caution, t.caution)
+        } else {
+            (t.icon, t.text)
+        };
+        let (resp, live) = bar_icon(ui, r, ("top", id), &format!("icon:{id}"), icon, 18, rest, hover, tip, enabled);
         if live && warn {
             let c = r.right_top() + vec2(-5.0, 6.0);
             ui.painter().circle_filled(c, 6.0, t.reject);

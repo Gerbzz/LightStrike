@@ -1,6 +1,7 @@
 use super::files::{edit_in, open_log_folder, open_original_in, show_in_finder, show_in_folders};
 use super::ui_commands::{UI_COMMANDS, language_from_command};
 use super::{BeforeAfter, Dialog, LightcraftApp, PickRequest, Picked, RightPanel, Value, ViewMode, Zoom, json, thumb_size_view};
+use crate::state::ForwardView;
 
 /// A picker tool armed from the Edit panel that outlives panel switches (it ends with a pick on the
 /// photo, the White Balance Selector only while Close after a pick is on): closing or switching a panel
@@ -2679,14 +2680,15 @@ fn view_back_command(app: &mut LightcraftApp, ctx: &egui::Context) -> Result<Val
     } else if app.ui.right == RightPanel::Crop && app.ui.view == ViewMode::Detail {
         // Esc leaves the crop tool (the crop stays), as C does; the next Esc goes back
         panel(app, ctx, RightPanel::Crop, "Crop, Rotate, Geometry")?;
-    } else if app.ui.view == ViewMode::People && app.ui.person_page.is_some() {
-        let prev = app.ui.person_page.take();
-        app.ui.nav_forward.push((ViewMode::People, prev));
+    } else if app.ui.view == ViewMode::People
+        && let Some(name) = app.ui.person_page.take()
+    {
+        app.ui.nav_forward.push(ForwardView::Person(name));
     } else if matches!(app.ui.view, ViewMode::Compare | ViewMode::Survey | ViewMode::Reference) {
-        app.ui.nav_forward.push((app.ui.view, None));
+        app.ui.nav_forward.push(ForwardView::Comparison(app.ui.view));
         app.ui.view = ViewMode::Detail;
     } else if app.ui.view == ViewMode::Detail {
-        app.ui.nav_forward.push((ViewMode::Detail, None));
+        app.ui.nav_forward.push(ForwardView::Detail(app.ui.person_from.clone()));
         // a photo opened from a person's page (or the unnamed faces) goes back there, also after stepping to
         // other photos in the loupe. Otherwise return to the last grid.
         match app.ui.person_from.take() {
@@ -2702,11 +2704,18 @@ fn view_back_command(app: &mut LightcraftApp, ctx: &egui::Context) -> Result<Val
 
 /// The `view.forward` command: restores the view most recently left via `view.back`.
 fn view_forward_command(app: &mut LightcraftApp) -> Result<Value, String> {
-    if let Some((view, person_page)) = app.ui.nav_forward.pop() {
-        app.ui.view = view;
-        if view == ViewMode::People {
-            app.ui.person_page = person_page;
+    match app.ui.nav_forward.pop() {
+        Some(ForwardView::Person(name)) => {
+            app.ui.view = ViewMode::People;
+            app.ui.person_page = Some(name);
         }
+        Some(ForwardView::Detail(from)) => {
+            app.ui.view = ViewMode::Detail;
+            app.ui.person_page = None;
+            app.ui.person_from = from;
+        }
+        Some(ForwardView::Comparison(view)) => app.ui.view = view,
+        None => {}
     }
     Ok(Value::Null)
 }

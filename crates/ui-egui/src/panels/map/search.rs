@@ -177,7 +177,7 @@ pub fn field(app: &mut LightcraftApp, ui: &mut egui::Ui, canvas: Rect, m: &mut M
         m.search_error = None;
     }
     if picked.is_none() && (!m.search_hits.is_empty() || m.search_error.is_some()) {
-        ui.painter().rect_filled(list, 4.0, t.chrome);
+        ui.painter().rect_filled(list, 4.0, t.inset);
         ui.painter().rect_stroke(list, 4.0, Stroke::new(1.0, t.button_border), egui::StrokeKind::Inside);
         let mut list_ui = ui.new_child(
             egui::UiBuilder::new()

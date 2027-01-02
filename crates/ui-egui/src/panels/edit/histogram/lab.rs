@@ -31,7 +31,7 @@ pub(super) fn show(app: &mut LightcraftApp, ui: &mut egui::Ui, id: PhotoId) {
     });
     let t = Tokens::get(ui.ctx());
     let (plot, _) = ui.allocate_exact_size(vec2(ui.available_width(), 150.0), egui::Sense::hover());
-    ui.painter().rect_filled(plot, 0.0, t.field);
+    ui.painter().rect_filled(plot, 0.0, t.panel);
     if !live {
         return;
     }

@@ -503,7 +503,6 @@ fn tool_strip_and_toolbar_buttons_are_named_by_label_with_the_shortcut_as_descri
         ("Crop & Geometry", "C"),
         ("Masking", "M"),
         ("Versions", "Shift+V"),
-        ("History & Activity", "Y"),
         ("Keywords", "K"),
         ("Info", "I"),
         ("Photo Grid", "G"),
@@ -516,6 +515,13 @@ fn tool_strip_and_toolbar_buttons_are_named_by_label_with_the_shortcut_as_descri
     ] {
         assert!(button_described(&h, name, help), "a button named {name:?} describing {help:?}");
     }
+    // History has no default key. Y belongs to Before/After alone.
+    assert!(
+        h.root()
+            .children_recursive()
+            .map(|n| n.accesskit_node())
+            .any(|n| { n.role() == Role::Button && n.label().as_deref() == Some("History") && n.description().is_none() })
+    );
     let leaked: Vec<String> = h
         .root()
         .children_recursive()

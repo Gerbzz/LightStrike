@@ -186,7 +186,9 @@ fn a_button_keeps_its_width_while_busy() {
 fn the_thumbnail_placeholder_stands_apart_in_every_theme() {
     for kind in ThemeKind::ALL {
         let t = Tokens::for_kind(kind);
-        for (name, behind) in [("grid", t.grid_bg), ("cell", t.cell), ("selected cell", t.cell_selected), ("canvas", t.canvas)] {
+        for (name, behind) in
+            [("grid", t.grid_bg), ("cell", t.cell), ("selected cell", t.cell_selected), ("canvas", t.canvas), ("filmstrip", t.filmstrip)]
+        {
             let c = contrast(t.skeleton, behind);
             // the light themes' surfaces are close together, so the placeholder has to be set
             // further off them to read at all

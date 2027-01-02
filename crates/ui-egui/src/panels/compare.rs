@@ -62,8 +62,8 @@ pub(super) fn pair_for_selection(app: &mut LightcraftApp) -> Option<(PhotoId, Ph
 
 /// Enter Compare with the current selection (the active photo becomes the select).
 pub fn enter_compare(app: &mut LightcraftApp) -> Result<Value, String> {
-    app.ui.compare = None;
-    let (a, b) = compare_pair(app).ok_or("Compare needs at least two photos")?;
+    let (a, b) = pair_for_selection(app).ok_or("Compare needs at least two photos")?;
+    app.ui.compare = Some((a.0, b.0));
     app.ui.view = ViewMode::Compare;
     // the candidate is active: rating/flag keys judge it against the select
     select_pair(app, a, b, b, false)?;

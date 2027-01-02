@@ -40,6 +40,15 @@ fn exec(h: &mut Headless, command: &str, params: Value) -> Value {
     ask(h, "engine.execute", json!({"command": command, "params": params}))
 }
 
+fn enabled(h: &Headless, id: &str) -> bool {
+    crate::control::widget_hit(&h.app, id).unwrap_or_else(|| panic!("missing {id}")).enabled
+}
+
+fn click(h: &mut Headless, id: &str) {
+    assert!(enabled(h, id), "{id} should be enabled");
+    ask(h, "ui.clickWidget", json!({"id": id}));
+}
+
 fn fresh_temp_dir(label: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("lightstrike-e2e-{label}-{}-{}", std::process::id(), lightcraft_preview::next_tick()));
     std::fs::create_dir_all(&dir).expect("create temp smoke directory");
@@ -264,11 +273,13 @@ fn responsive_multiview_and_resolved_controls_smoke() {
         exec(&mut h, "view.photoGrid", json!({}));
         exec(&mut h, "view.detail", json!({}));
         assert_eq!(h.app.ui.view, ViewMode::Detail);
-        exec(&mut h, "view.back", json!({}));
+        click(&mut h, "icon:back");
         assert_eq!(h.app.ui.view, ViewMode::PhotoGrid, "view.back returned to PhotoGrid");
+        assert!(!enabled(&h, "icon:back"), "the grid has no further back step");
         assert!(!h.app.ui.nav_forward.is_empty(), "forward history populated after view.back");
-        ask(&mut h, "ui.clickWidget", json!({"id": "icon:forward"}));
+        click(&mut h, "icon:forward");
         assert_eq!(h.app.ui.view, ViewMode::Detail, "clicking icon:forward returned to Detail");
+        assert!(!enabled(&h, "icon:forward"));
         exec(&mut h, "view.back", json!({}));
         assert!(!h.app.ui.nav_forward.is_empty());
         exec(&mut h, "view.map", json!({}));
@@ -277,10 +288,13 @@ fn responsive_multiview_and_resolved_controls_smoke() {
 
         // 3. Right rail `More` (`icon:more`) opens overflow menu rather than Dialog::About
         assert!(h.app.ui.dialog.is_none());
-        ask(&mut h, "ui.clickWidget", json!({"id": "icon:more"}));
+        click(&mut h, "icon:more");
         assert!(h.app.ui.dialog.is_none(), "right-rail icon:more must open overflow menu, never Dialog::About");
+        assert!(enabled(&h, "menu:more-dialog.copySettings"));
+        assert!(!enabled(&h, "menu:more-dialog.pasteSettings"));
         // Dismiss the More overflow popup before clicking top-bar controls
         ask(&mut h, "ui.key", json!({"key": "Escape"}));
+        assert!(crate::control::widget_hit(&h.app, "menu:more-dialog.copySettings").is_none());
 
         // 4. Top-right Settings gear (`icon:preferences`) opens Settings dialog
         ask(&mut h, "ui.clickWidget", json!({"id": "icon:preferences"}));
@@ -292,5 +306,82 @@ fn responsive_multiview_and_resolved_controls_smoke() {
         assert!(h.app.updates_disabled());
         let menu_ids: Vec<String> = crate::menus::menu_entries(&h.app).into_iter().map(|e| e.id).collect();
         assert!(!menu_ids.iter().any(|id| id == "app.checkForUpdates"), "app.checkForUpdates must be hidden when updates are disabled");
+    }
+}
+
+#[test]
+fn photo_and_more_menus_share_edit_commands_and_their_live_state() {
+    let mut h = Headless::new(LightcraftApp::new(Session::with_demo(), Services::default()), [1440.0, 900.0], 1.0);
+    assert!(h.settle(SETTLE));
+    let id = h.app.session.active().unwrap();
+    exec(&mut h, "develop.set", json!({"control": "light.exposure", "value": 1.25}));
+    click(&mut h, "menu:Photo");
+    assert!(!enabled(&h, "menuitem:develop.paste"));
+    click(&mut h, "menuitem:develop.copy");
+    assert!(h.app.session.clipboard.is_some());
+
+    let more = |h: &mut Headless, command: &str| {
+        click(h, "icon:more");
+        let row = format!("menu:more-{command}");
+        click(h, &row);
+        assert!(crate::control::widget_hit(&h.app, &row).is_none(), "{command} left its popup open");
+    };
+    let exposure = |h: &Headless| h.app.session.catalog.photo(id).unwrap().develop.light.exposure;
+    more(&mut h, "develop.reset");
+    assert_eq!(exposure(&h), 0.0);
+    more(&mut h, "develop.paste");
+    assert_eq!(exposure(&h), 1.25);
+    exec(&mut h, "edit.undo", json!({}));
+    assert_eq!(exposure(&h), 0.0);
+    exec(&mut h, "edit.undo", json!({}));
+    assert_eq!(exposure(&h), 1.25);
+
+    for command in ["view.soloSections", "view.histogram", "view.showOriginal"] {
+        let was = crate::menubar::checked(&h.app, command).unwrap();
+        more(&mut h, command);
+        assert_eq!(crate::menubar::checked(&h.app, command), Some(!was));
+        more(&mut h, command);
+        assert_eq!(crate::menubar::checked(&h.app, command), Some(was));
+    }
+    more(&mut h, "dialog.pasteSettings");
+    assert!(matches!(h.app.ui.dialog, Some(Dialog::PasteSettings { .. })));
+}
+
+#[test]
+fn empty_library_disables_unavailable_actions_in_both_toolbar_layouts() {
+    for width in [1600.0, 900.0] {
+        let mut app = LightcraftApp::new(Session::new(), Services::default());
+        app.ui.view = ViewMode::PhotoGrid;
+        app.ui.left_panel = true;
+        let mut h = Headless::new(app, [width, 800.0], 1.0);
+        assert!(h.settle(SETTLE));
+        for id in ["icon:back", "icon:forward", "icon:share"] {
+            assert!(!enabled(&h, id), "{id} at {width}");
+        }
+        if width == 1600.0 {
+            for id in ["icon:compare", "flag:pick", "flag:reject", "star:bottom:3", "button:copySettings"] {
+                assert!(!enabled(&h, id), "{id}");
+            }
+        } else {
+            click(&mut h, "icon:viewOptions");
+            assert!(!enabled(&h, "menu:view-compare"));
+            click(&mut h, "menu:view-squareGrid");
+            assert_eq!(h.app.ui.view, ViewMode::SquareGrid);
+        }
+        click(&mut h, "icon:more");
+        for cmd in [
+            "develop.copy",
+            "dialog.copySettings",
+            "develop.paste",
+            "dialog.pasteSettings",
+            "develop.reset",
+            "photo.convertNegative",
+            "dialog.cull",
+            "view.showOriginal",
+        ] {
+            assert!(!enabled(&h, &format!("menu:more-{cmd}")), "{cmd} at {width}");
+        }
+        click(&mut h, "menu:more-app.shortcuts");
+        assert!(matches!(h.app.ui.dialog, Some(Dialog::Shortcuts)));
     }
 }

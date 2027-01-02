@@ -30,6 +30,9 @@ fn thumb_size_view(app: &LightcraftApp) -> bool {
 pub fn ui_enabled(app: &LightcraftApp, id: &str) -> bool {
     match id {
         "library.selectOnlyActive" => app.session.active().is_some(),
+        "view.back" => app.ui.can_go_back(),
+        "view.forward" => !app.ui.nav_forward.is_empty(),
+        "dialog.cull" => !app.session.catalog.is_empty(),
         "view.thumbSizeUp" | "view.thumbSizeDown" => thumb_size_view(app),
         "dialog.contactSheet" | "app.contactSheet" | "dialog.print" | "app.print" => {
             !cfg!(target_arch = "wasm32") && app.session.active().is_some() && !crate::export_task::exports_waiting_or_running(app)
@@ -38,6 +41,7 @@ pub fn ui_enabled(app: &LightcraftApp, id: &str) -> bool {
             !cfg!(target_arch = "wasm32") && !app.session.slideshow_export.as_ref().is_some_and(|r| r.running())
         }
         "photo.showInMap" | "photo.convertNegative" => app.session.active().is_some(),
+        "view.showOriginal" => app.ui.view == ViewMode::Detail && app.session.active().is_some(),
         "map.copyCoordinates" => app
             .session
             .active()
@@ -45,7 +49,7 @@ pub fn ui_enabled(app: &LightcraftApp, id: &str) -> bool {
             .is_some_and(|ph| lightcraft_catalog::rules::valid_gps(ph.meta.gps).is_some()),
         // the selection, or the active photo when nothing is selected (what the command falls back to)
         "map.pasteCoordinates" => app.ui.map.copied_gps.is_some() && (!app.session.selection.ids.is_empty() || app.session.active().is_some()),
-        "panel.map" | "map.navigator" | "map.filterBar" | "map.legend" | "map.lock" | "tool.wbOptions" => true,
+        "panel.activity" | "panel.map" | "map.navigator" | "map.filterBar" | "map.legend" | "map.lock" | "tool.wbOptions" => true,
         s if s.starts_with("panel.") || s.starts_with("tool.") || s.starts_with("section.") => app.session.active().is_some() || s == "panel.close",
         "app.export" | "dialog.export" | "dialog.createPreset" | "dialog.rename" | "dialog.captureTime" | "dialog.copySettings" => {
             app.session.active().is_some()
@@ -121,14 +125,32 @@ pub fn menu_entries(app: &LightcraftApp) -> Vec<MenuEntry> {
             enabled: ui_enabled(app, id),
         })
         .collect();
-    for c in app.session.commands() {
+    // A menu action always targets the selection. Programmatic pastes can pass their own ids,
+    // including when the previous photo is still active, so keep this check local to the menu.
+    let session = &app.session;
+    let has_destination = |source| {
+        let ids = &session.selection.ids;
+        if ids.is_empty() {
+            session.active().is_some_and(|id| id != source)
+        } else {
+            ids.iter().any(|&id| id != source && session.catalog.photo(id).is_some())
+        }
+    };
+    for c in session.commands() {
         if !c.menu.is_empty() {
             v.push(MenuEntry {
                 id: c.id.into(),
                 label: c.label.into(),
                 menu: c.menu.iter().map(|s| s.to_string()).collect(),
                 shortcut: crate::shortcuts::shortcut_of(&app.ui.settings.keymap, c.id).map(str::to_string),
-                enabled: c.enabled,
+                enabled: c.enabled
+                    && match c.id {
+                        "develop.sync" => session.active().is_some_and(has_destination),
+                        "develop.pastePrevious" => session
+                            .previous_active
+                            .is_some_and(|source| session.catalog.photo(source).is_some_and(|ph| !ph.deleted) && has_destination(source)),
+                        _ => true,
+                    },
             });
         }
     }

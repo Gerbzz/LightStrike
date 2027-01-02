@@ -1334,7 +1334,7 @@ fn private_view_note(ui: &mut egui::Ui, canvas_rect: Rect, (key, incomplete, tex
     let button_h = 24.0;
     let size = vec2(galley.size().x.max(120.0) + 24.0, galley.size().y + button_h + 30.0);
     let card = Rect::from_center_size(canvas_rect.center(), size);
-    ui.painter().rect_filled(card, 6.0, t.chrome);
+    ui.painter().rect_filled(card, 6.0, t.panel);
     ui.painter().rect_stroke(card, 6.0, Stroke::new(1.0, t.divider), StrokeKind::Inside);
     let label_at = pos2(card.center().x - galley.size().x / 2.0, card.top() + 12.0);
     let label_bottom = label_at.y + galley.size().y;
@@ -1358,7 +1358,7 @@ fn map_notes(app: &LightcraftApp, ui: &egui::Ui, canvas_rect: Rect, map_ui: &cra
         let g = ui.painter().layout(text.to_string(), Tokens::role(ui, TypeRole::Body), t.text, (canvas_rect.width() - 80.0).max(120.0));
         let top = canvas_rect.top() + if map_ui.show_filter_bar { FILTER_BAR_H + 12.0 } else { 12.0 };
         let r = Rect::from_center_size(pos2(canvas_rect.center().x, top + g.size().y / 2.0 + 6.0), g.size() + vec2(20.0, 12.0));
-        ui.painter().rect_filled(r, 6.0, t.chrome);
+        ui.painter().rect_filled(r, 6.0, t.panel);
         ui.painter().galley(r.min + vec2(10.0, 6.0), g, t.text);
         crate::widgets::register(ui, "map:untaggedNote", r);
     }
@@ -1370,7 +1370,7 @@ fn map_notes(app: &LightcraftApp, ui: &egui::Ui, canvas_rect: Rect, map_ui: &cra
         let at = pos2(canvas_rect.left() + 12.0, canvas_rect.bottom() - TOOLBAR_H - 10.0);
         let galley = ui.painter().layout_no_wrap(text, Tokens::role(ui, TypeRole::Label), t.text);
         let r = Rect::from_min_size(pos2(at.x, at.y - galley.size().y - 8.0), galley.size() + vec2(14.0, 8.0));
-        ui.painter().rect_filled(r, 4.0, t.chrome);
+        ui.painter().rect_filled(r, 4.0, t.panel);
         ui.painter().galley(r.min + vec2(7.0, 4.0), galley, t.text);
         crate::widgets::register(ui, "map:withoutGps", r);
     }
@@ -1765,7 +1765,7 @@ fn hover_thumbnail(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens, (at, 
     says.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, &name));
     crate::widgets::announce_live(&says);
     let p = ui.painter();
-    p.rect_filled(card, 6.0, t.chrome);
+    p.rect_filled(card, 6.0, t.panel);
     p.rect_stroke(card, 6.0, Stroke::new(1.0, t.divider), StrokeKind::Inside);
     let area = card.shrink(6.0);
     match app.renderer.thumb(PhotoId(shown)) {
@@ -2144,7 +2144,7 @@ fn render_legend_overlay(ui: &mut egui::Ui, canvas: Rect, _map_ui: &mut crate::s
     let legend_rect = legend_box(canvas);
     let p = ui.painter();
 
-    p.rect_filled(legend_rect, 6.0, t.chrome);
+    p.rect_filled(legend_rect, 6.0, t.panel);
     p.rect_stroke(legend_rect, 6.0, Stroke::new(1.0, t.divider), StrokeKind::Inside);
 
     let items = [(t.map_pin, "Unselected photo"), (t.map_pin_selected, "Selected photo"), (t.map_badge, "Group / cluster")];
@@ -2164,7 +2164,7 @@ fn render_loupe_popover(app: &mut LightcraftApp, ui: &mut egui::Ui, pin_pos: Pos
     let card_rect = Rect::from_min_size(pos2(pin_pos.x - card_w / 2.0, pin_pos.y - card_h - 18.0), vec2(card_w, card_h));
 
     let p = ui.painter();
-    p.rect_filled(card_rect, 6.0, t.chrome);
+    p.rect_filled(card_rect, 6.0, t.panel);
     p.rect_stroke(card_rect, 6.0, Stroke::new(1.2, t.divider), StrokeKind::Inside);
 
     let Some(ph) = app.session.catalog.photo(photo_id) else { return };
@@ -2223,7 +2223,7 @@ fn render_left_navigator(
     let gap = craft::ui::runtime::env::Env::of(ui).tokens.space.gap;
     let left_rect = Rect::from_min_size(rect.min, vec2(left_w, rect.height()));
 
-    ui.painter().rect_filled(left_rect, 0.0, t.chrome);
+    ui.painter().rect_filled(left_rect, 0.0, t.panel);
     // its edge resizes it: a drag, or Left / Right with the edge focused (Tab)
     let edge = Rect::from_x_y_ranges(left_rect.right() - 3.0..=left_rect.right() + 3.0, left_rect.y_range());
     let handle = ui.interact(edge, egui::Id::unique("map:navigator:resize"), Sense::click_and_drag());

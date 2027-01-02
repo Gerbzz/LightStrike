@@ -230,7 +230,7 @@ pub(crate) fn show_docked(app: &mut LightcraftApp, ui: &mut egui::Ui, scope: Sco
     if crate::panels::detail::host::live(ui) {
         request(app, id);
     }
-    ui.painter().rect_filled(rect, 0.0, t.field);
+    ui.painter().rect_filled(rect, 0.0, t.panel);
     let room = ui.available_height();
     // the controls' height, as they were last drawn, comes off the plot's
     let key = egui::Id::unique(("lc-scope-docked-controls", scope));
@@ -427,7 +427,7 @@ fn tabs(app: &mut LightcraftApp, ui: &mut egui::Ui, front: Scope) {
     let width = ui.available_width();
     let locked = app.ui.docking.as_ref().is_some_and(|workspace| workspace.locked);
     let framed = egui::Frame::new()
-        .fill(t.field)
+        .fill(t.panel)
         .inner_margin(egui::Margin { left: TABS_INSET, right: TABS_INSET, top: TABS_TOP, bottom: TABS_BOTTOM })
         .show(ui, |ui| {
             ui.set_width(width - f32::from(TABS_INSET) * 2.0);

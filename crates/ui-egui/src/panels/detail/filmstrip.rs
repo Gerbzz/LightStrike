@@ -72,7 +72,7 @@ pub(super) fn film_label(name: &str) -> String {
 /// ([`crate::state::film_height`]): the caller's, so the drag, End and the splitter's range use the cap it laid out with.
 pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, view_h: f32) {
     let t = Tokens::get(ui.ctx());
-    ui.painter().rect_filled(r, 0.0, t.canvas);
+    ui.painter().rect_filled(r, 0.0, t.filmstrip);
     // The top edge is a theme divider, like the other panel edges (#5595).
     ui.painter().line_segment([r.left_top(), r.right_top()], Stroke::new(1.0, t.divider));
     // its top edge resizes it, as in Lightroom: drag up for bigger thumbnails, double-click for the usual
@@ -209,7 +209,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
             }
             let p = ui.painter();
             let label = app.session.catalog.photo(*id).and_then(|ph| ph.label);
-            let base = if resp.hovered() { t.cell_selected.gamma_multiply(0.6) } else { t.canvas };
+            let base = if resp.hovered() { t.cell_selected.gamma_multiply(0.6) } else { t.filmstrip };
             p.rect_filled(cr, 0.0, crate::theme::label_background(base, label, selected));
             // contains_pointer, not hovered: the stack badge and failure mark sit on the cell and take its
             // hover, and the labels must not blink off there

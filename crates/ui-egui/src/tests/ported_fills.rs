@@ -33,24 +33,23 @@ fn painted_fixture(library: &SyntheticLibrary) -> Headless {
     h
 }
 
-/// The left sidebar's own fill, the filmstrip bar's, and the tab/detail strip's: each of these is a
-/// panel in main, drawn with the chrome colour, so a window showing through is the bug Skylar saw.
+/// The sidebar and bottom bar both have their own opaque backgrounds.
 #[test]
 fn every_ported_bar_paints_its_own_fill() {
     let library = SyntheticLibrary::new("fills-bars");
     let mut h = painted_fixture(&library);
     let t = Tokens::get(&h.view.ctx);
-    // the sidebar sits at the window's left edge, the filmstrip along the bottom
+    // The sidebar sits at the window's left edge, the bottom toolbar below the grid.
     let size = h.view.ctx.content_rect();
     let sidebar = egui::pos2(size.left() + 60.0, size.center().y);
-    let filmstrip_bar = egui::pos2(size.center().x, size.bottom() - 8.0);
-    for (what, at) in [("the sidebar", sidebar), ("the filmstrip bar", filmstrip_bar)] {
+    let toolbar = egui::pos2(size.center().x, size.bottom() - 8.0);
+    for (what, at) in [("the sidebar", sidebar), ("the bottom toolbar", toolbar)] {
         let seen = colour_at(&mut h, at);
         assert!(seen.is_some(), "{what} is left unpainted at {at:?}, so the window shows through");
         let seen = seen.unwrap();
         assert!(seen != egui::Color32::TRANSPARENT, "{what} painted nothing at {at:?}");
         // (its fill is one of the theme's chrome colours, not an arbitrary photo pixel)
-        let chrome = [t.chrome, t.canvas, t.grid_bg];
+        let chrome = [t.chrome, t.panel, t.canvas, t.grid_bg];
         assert!(
             chrome.iter().any(|c| c.to_array()[..3].iter().zip(seen.to_array()[..3].iter()).all(|(a, b)| (*a as i32 - *b as i32).abs() <= 6)),
             "{what} at {at:?} is {seen:?}, which is not a chrome colour ({chrome:?})"
@@ -65,9 +64,16 @@ fn the_detail_view_bars_paint_their_fill() {
     let library = SyntheticLibrary::new("fills-detail");
     let mut h = painted_fixture(&library);
     let first = h.app.session.visible_cloned()[0].0;
-    let r = h.request("ui.set", json!({"view": "detail", "photo": first}), T);
+    let r = h.request("ui.set", json!({"view": "detail", "photo": first, "leftPanel": true, "filmstrip": true}), T);
     assert_eq!(r["ok"], true, "{r}");
-    h.settle(SETTLE);
+    assert!(h.settle(SETTLE));
+    let t = Tokens::get(&h.view.ctx);
+    let strip = crate::control::widget_rect(&h.app, "filmstrip").expect("filmstrip");
+    // Sample the gutters, clear of icons, thumbnail content and the resize grip.
+    let film = strip.center_top() + egui::vec2(0.0, 3.0);
+    assert_eq!(colour_at(&mut h, film), Some(t.filmstrip));
+    assert_eq!(colour_at(&mut h, egui::pos2(4.0, 400.0)), Some(t.panel));
+    assert_eq!(colour_at(&mut h, egui::pos2(4.0, 4.0)), Some(t.chrome));
     let size = h.view.ctx.content_rect();
     let bottom_bar = egui::pos2(size.center().x, size.bottom() - 6.0);
     assert!(colour_at(&mut h, bottom_bar).is_some_and(|c| c.a() > 0), "the detail view's bottom bar is unpainted");

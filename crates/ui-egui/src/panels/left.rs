@@ -71,7 +71,7 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui) {
     sections::adopt_drags(app, ui);
     // (the dock shows the panel edge to edge: the margin round the lists is the panel's own, inside its border)
     let frame = egui::Frame::NONE
-        .fill(t.chrome)
+        .fill(t.panel)
         .stroke(egui::Stroke::new(1.0, t.divider))
         .inner_margin(egui::Margin::same(craft::ui::runtime::env::Env::of(ui).tokens.space.pad.regular as i8));
     frame.show(ui, |ui| {

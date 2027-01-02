@@ -167,6 +167,19 @@ fn escape_returns_to_the_person_page_until_the_loupe_is_left() {
     assert_eq!(h.app.ui.view, crate::state::ViewMode::People);
     assert_eq!(h.app.ui.person_page.as_deref(), Some("Jane Doe"));
 
+    // Going forward through both levels must restore the route as well as the view.
+    click(&mut h, "icon:back");
+    assert!(h.app.ui.person_page.is_none());
+    click(&mut h, "icon:forward");
+    assert_eq!(h.app.ui.person_page.as_deref(), Some("Jane Doe"));
+    click(&mut h, "icon:forward");
+    assert_eq!(h.app.ui.view, crate::state::ViewMode::Detail);
+    assert!(h.app.ui.person_page.is_none());
+    assert_eq!(h.app.ui.person_from, Some((Some("Jane Doe".to_string()), ids[0].0)));
+    click(&mut h, "icon:back");
+    assert_eq!(h.app.ui.view, crate::state::ViewMode::People);
+    assert_eq!(h.app.ui.person_page.as_deref(), Some("Jane Doe"));
+
     open(&mut h);
     let _ = h.app.run("view.photoGrid", json!({}));
     h.step();

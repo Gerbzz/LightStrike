@@ -726,7 +726,7 @@ pub fn specs() -> Vec<CommandSpec> {
             ..cmd!(
                 "develop.updateProcess",
                 "Update to Current Process",
-                ["Photo"],
+                ["Photo", "Develop"],
                 None,
                 "{ids?}: moves the target photos (`ids`, else the selection) that are on an older rendering process to the current one, as one undo step (their look can change; the sliders keep their values; see docs/process-versions.md). Enabled while a selected photo is on an older process; named photos are checked themselves (each must exist, one must be on an older process) → {changed, process}",
                 has_outdated_process,
@@ -940,7 +940,7 @@ pub fn specs() -> Vec<CommandSpec> {
         ),
         CommandSpec {
             explicit_targets: true,
-            ..cmd!("develop.auto", "Auto Settings", ["Photo"], Some("Shift+A"), "{ids?}", has_selection, |s, p| {
+            ..cmd!("develop.auto", "Auto Settings", ["Photo", "Develop"], Some("Shift+A"), "{ids?}", has_selection, |s, p| {
                 const C: &str = "develop.auto";
                 let ids = s.targets(p)?;
                 if ids.is_empty() {
@@ -993,7 +993,7 @@ pub fn specs() -> Vec<CommandSpec> {
         // (a call that names its photos needs no selection: they are checked by the command itself)
         CommandSpec {
             explicit_targets: true,
-            ..cmd!("develop.autoFix", "Auto Fix", ["Photo"], Some("Alt+Shift+A"), "{ids?}", has_selection, |s, p| {
+            ..cmd!("develop.autoFix", "Auto Fix", ["Photo", "Develop"], Some("Alt+Shift+A"), "{ids?}", has_selection, |s, p| {
                 // Auto Settings plus the colour cast, in one undo step (#4856)
                 const C: &str = "develop.autoFix";
                 let ids = s.targets(p)?;
@@ -1212,7 +1212,7 @@ pub fn specs() -> Vec<CommandSpec> {
         cmd!(
             "develop.treatment",
             "Black & White",
-            ["Photo"],
+            ["Photo", "Develop"],
             Some("V"),
             "{bw?: bool, interaction?: number} (toggles when omitted)",
             has_active,
@@ -1748,7 +1748,7 @@ pub fn specs() -> Vec<CommandSpec> {
         cmd!(
             "develop.copy",
             "Copy Edit Settings",
-            ["Edit"],
+            ["Photo"],
             Some("Cmd+C"),
             "{groups?: [settingsGroup]} (default: all but crop, masks, remove, red eye, lens blur)",
             has_active,
@@ -1766,7 +1766,7 @@ pub fn specs() -> Vec<CommandSpec> {
         cmd!(
             "develop.pastePrevious",
             "Paste Settings from Previous",
-            ["Edit"],
+            ["Photo"],
             Some("Cmd+Alt+V"),
             "{ids?, groups?: [settingsGroup] (default: the copy groups)} → {changed, from, notMeasured?: [{id, reason}], keptOwnProfile?: photos that kept their own profile and Amount, the carried one being made for another camera} (as develop.paste) — from the photo that was active before this one; copied AI masks are recomputed on each destination (SAM 3 required)",
             has_active,
@@ -1787,7 +1787,7 @@ pub fn specs() -> Vec<CommandSpec> {
         cmd!(
             "develop.paste",
             "Paste Edit Settings",
-            ["Edit"],
+            ["Photo"],
             Some("Cmd+V"),
             "{ids?, groups?: [settingsGroup] (paste only these of the copied groups)} → {changed, notMeasured?: [{id, reason}], keptOwnProfile?: photos that kept their own profile and Amount, the carried one being made for another camera} (a Convert Negative pasted without Negative Measurement measures a target that has none on its own scan; one that can't be measured is listed); copied Object/Describe masks are recomputed on each destination (SAM 3 required); successive app pastes queue captured targets/settings and return {pending, changed: 0, targets, queued, task}",
             has_clipboard,
@@ -1807,7 +1807,7 @@ pub fn specs() -> Vec<CommandSpec> {
         cmd!(
             "develop.sync",
             "Sync Settings",
-            [],
+            ["Edit"],
             None,
             "{groups?} — copy the active photo's settings to all selected photos → {changed, notMeasured?: [{id, reason}], keptOwnProfile?: photos that kept their own profile and Amount, the carried one being made for another camera} (as develop.paste)",
             has_selection,
@@ -1876,7 +1876,7 @@ pub fn specs() -> Vec<CommandSpec> {
         cmd!(
             "develop.matchExposure",
             "Match Total Exposures",
-            ["Photo"],
+            ["Photo", "Develop"],
             None,
             "{ids?} — set each selected photo's Exposure so its total exposure (shutter × ISO ÷ aperture², plus the slider) equals the active photo's; photos without exposure data are skipped → {changed, skipped}",
             has_selection,

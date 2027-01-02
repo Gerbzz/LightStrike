@@ -43,7 +43,7 @@ pub enum Kind {
     /// The step to take: filled with the accent. One per place (a dialog's confirm, the welcome's
     /// Import Photos…).
     Primary,
-    /// Any other action: a neutral fill, raised off its panel, with no border.
+    /// Any other action: a neutral fill raised off its panel.
     #[default]
     Secondary,
     /// A step that removes or erases something, when it is the one being asked for: filled red.
@@ -164,25 +164,60 @@ fn fill_for_white(fill: Color32, ink: Color32) -> Color32 {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 struct Palette {
     accent: Color32,
+    accent_hover: Color32,
+    accent_pressed: Color32,
     focus: Color32,
     reject: Color32,
     on_accent: Color32,
     button: Color32,
     hover: Color32,
     pressed: Color32,
+    edges: Edges,
     text: Color32,
+}
+
+/// Dark controls use a 1 pt edge as well as a fill change. The four grey levels between
+/// the idle and hovered fills alone are too close to make a clear state change.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub(super) struct Edges {
+    hover: Option<Color32>,
+    pressed: Option<Color32>,
+}
+
+impl Edges {
+    pub(super) fn new(t: &Tokens) -> Self {
+        if t.on_accent == Color32::BLACK { Self { hover: Some(t.field_border), pressed: Some(t.button_border) } } else { Self::default() }
+    }
+
+    fn at(self, state: State) -> Option<Color32> {
+        match state {
+            State::Hovered => self.hover,
+            State::Pressed => self.pressed,
+            State::Idle | State::Disabled => None,
+        }
+    }
+
+    pub(super) fn apply(self, cx: &StyleCx<'_>, face: craft::ui::style::SurfaceLook) -> craft::ui::style::SurfaceLook {
+        let (Some(hover), Some(pressed)) = (self.hover, self.pressed) else { return face };
+        let color = |c| cx.color(craft::theme::Rgba::from(c));
+        let clear = color(Color32::TRANSPARENT);
+        face.border(Stateful::new(clear).off(States::new(clear, color(hover), color(pressed), clear)), 1.0)
+    }
 }
 
 impl From<&Tokens> for Palette {
     fn from(t: &Tokens) -> Self {
         Self {
             accent: t.accent,
+            accent_hover: t.accent_hover,
+            accent_pressed: t.accent_pressed,
             focus: t.focus,
             reject: t.reject,
             on_accent: t.on_accent,
             button: t.button,
             hover: t.hover,
             pressed: t.pressed,
+            edges: Edges::new(t),
             text: t.text,
         }
     }
@@ -195,25 +230,12 @@ pub fn look(t: &Tokens, kind: Kind, state: State) -> Look {
 
 fn look_in(p: &Palette, kind: Kind, state: State) -> Look {
     let primary = || {
-        // Dark themes use bright PWDS Strike Orange (#F97316) with pure black ink (#000000, 7.5:1):
-        // hover lifts to #FB923C (9.3:1) and press deepens to #EA580C (5.9:1). Light themes use
-        // deep Strike Orange (#C2410C / #B03808) with white ink and darken on hover/press.
-        if p.on_accent == Color32::BLACK {
-            let fill = match state {
-                State::Idle | State::Disabled => p.accent,
-                State::Hovered => Color32::from_rgb(0xfb, 0x92, 0x3c),
-                State::Pressed => Color32::from_rgb(0xea, 0x58, 0x0c),
-            };
-            Look { fill: Some(fill), border: None, content: p.on_accent }
-        } else {
-            let base = fill_for_white(p.accent, p.on_accent);
-            let fill = match state {
-                State::Idle | State::Disabled => base,
-                State::Hovered => darker(base, 0.12),
-                State::Pressed => darker(base, 0.22),
-            };
-            Look { fill: Some(fill), border: None, content: p.on_accent }
-        }
+        let fill = match state {
+            State::Idle | State::Disabled => p.accent,
+            State::Hovered => p.accent_hover,
+            State::Pressed => p.accent_pressed,
+        };
+        Look { fill: Some(fill), border: None, content: p.on_accent }
     };
     let danger = || {
         // Danger red always carries high-contrast white text across dark and light themes.
@@ -234,7 +256,7 @@ fn look_in(p: &Palette, kind: Kind, state: State) -> Look {
                 State::Hovered => p.hover,
                 State::Pressed => p.pressed,
             }),
-            border: None,
+            border: p.edges.at(state),
             content: p.text,
         },
         Kind::Ghost => Look {
@@ -243,7 +265,7 @@ fn look_in(p: &Palette, kind: Kind, state: State) -> Look {
                 State::Hovered => Some(p.hover),
                 State::Pressed => Some(p.pressed),
             },
-            border: None,
+            border: p.edges.at(state),
             content: p.text,
         },
     };
@@ -320,10 +342,15 @@ impl Component for FaceButton {
         let surface_fill = by_state(|l| l.fill.unwrap_or(Color32::TRANSPARENT));
         let border = by_state(|l| l.border.unwrap_or(Color32::TRANSPARENT));
         let content = by_state(|l| l.content);
+        // The focus ring is inset, so on a solid action it must contrast with the action itself.
+        let focus = match key.kind {
+            Kind::Primary | Kind::Danger => states[0].content,
+            Kind::Secondary | Kind::Ghost => key.palette.focus,
+        };
         FaceStyle {
             surface: craft::ui::style::SurfaceLook::new(surface_fill).radius(CornerRadius::same(key.size.radius() as u8)).border(border, 1.0),
             // inside the control, so a narrow panel's clipping never hides the keyboard focus ring
-            focus: FocusLook::new(Stroke::new(2.0, key.palette.focus), -2.0),
+            focus: FocusLook::new(Stroke::new(2.0, focus), -2.0),
             metrics: Metrics::new(),
             content,
         }

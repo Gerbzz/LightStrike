@@ -96,7 +96,7 @@ pub fn show(app: &LightcraftApp, ctx: &Context) {
         lines.into_iter().map(|l| painter.layout(l, Tokens::role_ctx(ctx, TypeRole::Heading), t.text, (screen.width() - 120.0).max(200.0))).collect();
     let (w, h) = galleys.iter().fold((0.0f32, 0.0f32), |(w, h), g| (w.max(g.size().x), h + g.size().y + 8.0));
     let card = Rect::from_center_size(screen.center(), vec2(w + 64.0, h + 40.0));
-    painter.rect_filled(card, 10.0, t.chrome);
+    painter.rect_filled(card, 10.0, t.panel);
     painter.rect_stroke(card, 10.0, Stroke::new(1.0, t.accent), StrokeKind::Inside);
     let mut y = card.top() + 24.0;
     for g in galleys {

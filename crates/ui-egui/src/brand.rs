@@ -26,7 +26,7 @@ pub fn startup(ui: &mut egui::Ui) {
         let width = (area.width() - 48.0).clamp(300.0, 460.0);
         let card = Rect::from_center_size(area.center(), vec2(width, 256.0));
         let painter = ui.painter();
-        painter.rect(card, 12.0, t.chrome, Stroke::new(1.0, t.divider), StrokeKind::Inside);
+        painter.rect(card, 12.0, t.panel, Stroke::new(1.0, t.divider), StrokeKind::Inside);
         let mark_rect = Rect::from_center_size(pos2(card.center().x, card.top() + 76.0), vec2(84.0, 84.0));
         if let Some(texture) = app_mark(ui.ctx()) {
             painter.image(texture.id(), mark_rect, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);

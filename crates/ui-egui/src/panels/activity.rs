@@ -89,7 +89,7 @@ pub fn show(app: &mut LightcraftApp, ctx: &egui::Context) {
     let hidden = tasks.len().saturating_sub(shown);
     let mut cancel = None;
     let mut toggle = false;
-    let frame = egui::Frame::NONE.fill(t.chrome).stroke(Stroke::new(1.0, t.field_border)).corner_radius(6).inner_margin(Margin::same(MARGIN));
+    let frame = egui::Frame::NONE.fill(t.panel).stroke(Stroke::new(1.0, t.field_border)).corner_radius(6).inner_margin(Margin::same(MARGIN));
     let area_resp = egui::Area::new(egui::Id::unique("activity-stack"))
         .order(egui::Order::Middle)
         .default_pos(pos2(8.0, t.top_bar_h + 8.0))

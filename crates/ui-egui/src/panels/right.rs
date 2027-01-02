@@ -40,7 +40,7 @@ fn scroll_salt(panel: RightPanel) -> (&'static str, RightPanel) {
 pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui) {
     let t = Tokens::get(ui.ctx());
     let panel_rect = ui.max_rect();
-    let frame = egui::Frame::NONE.fill(t.chrome).stroke(egui::Stroke::new(1.0, t.divider));
+    let frame = egui::Frame::NONE.fill(t.panel).stroke(egui::Stroke::new(1.0, t.divider));
     frame.show(ui, |ui| {
         // the bursts are the view's, not a photo's: they are there without a selection
         if app.ui.right == RightPanel::Bursts {
@@ -213,7 +213,7 @@ pub fn fold_title(app: &mut LightcraftApp, ui: &egui::Ui, id: &str, r: Rect, res
     register(ui, format!("section:{id}"), r);
     let p = ui.painter();
     if resp.hovered() {
-        p.rect_filled(r, 0.0, t.chrome.gamma_multiply(1.06));
+        p.rect_filled(r, 0.0, t.hover);
     }
     if resp.has_focus() {
         p.rect_stroke(r.shrink(2.0), 4.0, egui::Stroke::new(1.5, t.focus), egui::StrokeKind::Inside);

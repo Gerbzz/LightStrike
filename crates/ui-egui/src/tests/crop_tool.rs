@@ -113,14 +113,23 @@ fn the_crop_box_is_not_painted_over_the_filmstrip() {
     h.settle(SETTLE);
     let canvas = h.app.canvas_rect.expect("the loupe is drawn");
     assert!(canvas.bottom() < 900.0 - 20.0, "the filmstrip shows below the loupe ({canvas:?})");
-    // the crop box's frame: a closed white line through its four corners
+    // A full-photo crop at 400% spans the loupe. White tool glyphs also have four-corner
+    // paths, so identify the photo-sized outline independently of its clip rectangle.
     let white = egui::epaint::ColorMode::Solid(egui::Color32::WHITE);
     let frames: Vec<_> = h
         .view
         .shapes
         .iter()
         .filter_map(|c| match &c.shape {
-            egui::epaint::Shape::Path(p) if p.closed && p.points.len() == 4 && p.stroke.width == 1.0 && p.stroke.color == white => Some((c, p)),
+            egui::epaint::Shape::Path(p)
+                if p.closed
+                    && p.points.len() == 4
+                    && p.stroke.width == 1.0
+                    && p.stroke.color == white
+                    && egui::Rect::from_points(&p.points).width() >= canvas.width() =>
+            {
+                Some((c, p))
+            }
             _ => None,
         })
         .collect();

@@ -1243,10 +1243,9 @@ fn no_two_menu_commands_share_a_label() {
     assert!(clashes.is_empty(), "{clashes:#?}");
 }
 
-/// Edit lists Select Only Active Photo with the other Select rows and Paste Settings from Previous
-/// with the other Paste rows, not after Settings…, near the end of the menu.
+/// Selection belongs in Edit. Lightroom desktop groups the edit transfer commands in Photo.
 #[test]
-fn edit_menu_places_the_select_and_paste_rows_with_their_kin() {
+fn edit_keeps_selection_together_and_photo_groups_the_edit_transfer_commands() {
     let a = app();
     let bar = menu_bar(&a);
     let nodes = &bar.iter().find(|(title, _)| title == "Edit").unwrap().1;
@@ -1254,10 +1253,33 @@ fn edit_menu_places_the_select_and_paste_rows_with_their_kin() {
         nodes.iter().position(|n| matches!(n, MenuNode::Item { id: i, .. } if i == id)).unwrap_or_else(|| panic!("{id} is a top-level Edit row"))
     };
     assert_eq!(pos("library.selectOnlyActive"), pos("library.selectNone") + 1, "Select Only Active Photo follows Deselect All");
-    assert_eq!(pos("develop.pastePrevious"), pos("dialog.pasteSettings") + 1, "Paste Settings from Previous follows Paste Selected Settings…");
     assert!(pos("app.settings") > pos("library.selectOnlyActive"), "Settings… stays after them");
     let after = &nodes[pos("app.settings") + 1..];
     assert!(!after.iter().any(|n| matches!(n, MenuNode::Item { .. })), "no row follows Settings… but a submenu: {after:?}");
+    let photo = &bar.iter().find(|(title, _)| title == "Photo").unwrap().1;
+    for (at, id) in ["develop.copy", "dialog.copySettings", "develop.paste", "dialog.pasteSettings", "develop.pastePrevious"].iter().enumerate() {
+        assert!(matches!(&photo[at], MenuNode::Item { id: i, .. } if i == id), "Photo row {at} should be {id}");
+        assert!(!nodes.iter().any(|n| matches!(n, MenuNode::Item { id: i, .. } if i == id)), "{id} duplicated under Edit");
+    }
+}
+
+#[test]
+fn transfer_commands_require_a_source_and_a_distinct_destination() {
+    let mut a = app();
+    let source = a.session.active().unwrap();
+    let other = a.session.visible().iter().copied().find(|&id| id != source).unwrap();
+    let enabled = |app: &LightcraftApp, id: &str| {
+        let entries = crate::menus::menu_entries(app);
+        entries.iter().find(|e| e.id == id).unwrap().enabled
+    };
+    a.session.previous_active = None;
+    assert!(!enabled(&a, "develop.pastePrevious"));
+    assert!(!enabled(&a, "develop.sync"));
+    a.session.previous_active = Some(source);
+    assert!(!enabled(&a, "develop.pastePrevious"));
+    a.session.selection.ids.push(other);
+    assert!(enabled(&a, "develop.pastePrevious"));
+    assert!(enabled(&a, "develop.sync"));
 }
 
 /// Show in Map is present in Photo menu and Window contains a Map submenu with map controls.

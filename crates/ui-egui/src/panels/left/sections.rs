@@ -101,7 +101,7 @@ pub(super) fn pinned_header(app: &mut LightcraftApp, ui: &mut egui::Ui, placed: 
     let t = Tokens::get(ui.ctx());
     let view = ui.clip_rect();
     // over the rows scrolling beneath it
-    ui.painter().rect_filled(Rect::from_x_y_ranges(view.x_range(), r.y_range()), 0.0, t.chrome);
+    ui.painter().rect_filled(Rect::from_x_y_ranges(view.x_range(), r.y_range()), 0.0, t.panel);
     ui.painter().hline(view.x_range(), r.bottom(), egui::Stroke::new(1.0, t.divider));
     if section_header(app, ui, p.section, r, p.rows, true).toggled {
         // folded from here: its own header comes into view, not whatever was below the section

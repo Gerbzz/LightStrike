@@ -480,7 +480,7 @@ fn tool_rail_primary_click_tools_preserves_a_locked_workspace() {
         (RightPanel::Masking, "Masking"),
         (RightPanel::RedEye, "Red Eye"),
         (RightPanel::Versions, "Versions"),
-        (RightPanel::Activity, "History & Activity"),
+        (RightPanel::Activity, "History"),
         (RightPanel::Keywords, "Keywords"),
         (RightPanel::Info, "Info"),
     ] {
